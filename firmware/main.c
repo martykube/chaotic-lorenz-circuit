@@ -24,7 +24,7 @@
 #include "pico/unique_id.h"
 #include "tusb.h"
 
-#define FW_VERSION "0.1"
+#define FW_VERSION "0.2"
 #define PIN_HX 5                 // GP5, 6, 7 = hold X, YM, Z
 #define HOLD_PINS (7u << PIN_HX)
 #define PIN_LED 25
@@ -161,14 +161,21 @@ static void choose_rate(void) {
     half_len = frames_per_half * NCH * D;
 }
 
+// RP2350 erratum E5: a channel stopped while still enabled can restart itself or its partner, so disable both first.
+static void dma_stop(void) {
+    for (int i = 0; i < 2; i++) hw_clear_bits(&dma_hw->ch[dma_ch[i]].al1_ctrl, DMA_CH0_CTRL_TRIG_EN_BITS);
+    for (int i = 0; i < 2; i++) dma_channel_abort(dma_ch[i]);
+    for (int i = 0; i < 2; i++) dma_channel_acknowledge_irq0(dma_ch[i]);
+}
+
 static void adc_start(void) {
     adc_run(false);
+    dma_stop();
     adc_fifo_drain();
     adc_select_input(0);
     adc_set_round_robin(0x7);
     adc_fifo_setup(true, true, 1, false, false);
     for (int i = 0; i < 2; i++) {
-        dma_channel_abort(dma_ch[i]);
         dma_channel_config c = dma_channel_get_default_config(dma_ch[i]);
         channel_config_set_transfer_data_size(&c, DMA_SIZE_16);
         channel_config_set_read_increment(&c, false);
@@ -188,8 +195,7 @@ static void adc_start(void) {
 
 static void adc_stop(void) {
     adc_run(false);
-    for (int i = 0; i < 2; i++) dma_channel_abort(dma_ch[i]);
-    for (int i = 0; i < 2; i++) dma_channel_acknowledge_irq0(dma_ch[i]);
+    dma_stop();
     adc_fifo_drain();
     adc_set_round_robin(0);
     dpkt_close();
@@ -336,7 +342,9 @@ static void command(char *line) {
     if (!strcmp(cmd, "ID") || !strcmp(cmd, "STATE")) state_text();
     else if (!strcmp(cmd, "HOLD") && v >= 0 && v <= 7 && cal.phase == CAL_OFF) set_hold((uint8_t)v, 'H');
     else if (!strcmp(cmd, "RATE") && v > 0 && !streaming) {
-        cfg_fs = v; cfg_d = a2 ? (uint32_t)atoi(a2) : 0;
+        int d = a2 ? atoi(a2) : 0;
+        if (d < 0 || d > HALF_MAX / NCH || (d && ADC_CLK_HZ / ((double)NCH * d * v) > 65535)) { send_text("ERR RATE"); return; }
+        cfg_fs = v; cfg_d = d;
         choose_rate(); state_text();
     } else if (!strcmp(cmd, "RUN") && !streaming) {
         start_run(a1 ? strtoull(a1, NULL, 10) : 0);

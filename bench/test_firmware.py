@@ -52,9 +52,10 @@ def commands():
     check('RUN 300000', len(codes) == 300000 and have.all() and fl == 0); check('run is chaotic', 20 < (np.diff(np.sign(x)) != 0).sum() < 2000, f'{(np.diff(np.sign(x)) != 0).sum()} lobe switches, X {x.min():+.2f}..{x.max():+.2f} V')
     # interrupting
     b.ask('CAL 3 100000'); time.sleep(.3); b.ask('STOP', 'DONE'); check('STOP during CAL releases all holds', pin_log(b.dev)[-1][0] == 0 and parse_state(b.ask('STATE'))['stream'] == '0')
-    for bad in ('CAL', 'CAL 4 10', 'CAL 1 0', 'CAL 1 5 0 5 80', 'CAL 1 5 60 5 99999', 'HOLD 8', 'HOLD', 'RATE 0', 'NONSENSE', 'x' * 300):
+    for bad in ('CAL', 'CAL 4 10', 'CAL 1 0', 'CAL 1 5 0 5 80', 'CAL 1 5 60 5 99999', 'HOLD 8', 'HOLD', 'RATE 0', 'RATE 5000 5000', 'RATE 1 1', 'NONSENSE', 'x' * 300):
         try: b.ask(bad, timeout=1); check(f'rejects {bad[:20]!r}', False)
         except RuntimeError: check(f'rejects {bad[:20]!r}', True)
+    check('DMA stopped safely (chip erratum E5)', not [l for l in open(b.dev.pins.name) if l.startswith('E5')])
     b.ask('CAL 3 100000'); time.sleep(.2); d = b.dev; d.proc.stdin.close()
     t = time.time()                                                       # laptop unplugged mid-calibration
     while d.proc.poll() is None and time.time() - t < 10: d.read()

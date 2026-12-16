@@ -1,4 +1,4 @@
-# Pico 2 ↔ laptop protocol (firmware 0.1)
+# Pico 2 ↔ laptop protocol (firmware 0.2)
 
 USB CDC serial (the baud setting is ignored). The USB serial-number string is the RP2350 unique ID, so each board identifies itself.
 

@@ -7,9 +7,11 @@
 #define DMA_IRQ_0 10
 #define DREQ_ADC 48
 #define DMA_SIZE_16 1
+#define DMA_CH0_CTRL_TRIG_EN_BITS 1u
+static inline void hw_clear_bits(volatile uint32_t *r, uint32_t m) { *r &= ~m; }
 typedef struct { int chain; } dma_channel_config;
 typedef struct { volatile uint32_t div, fifo; } adc_hw_t;
-typedef struct { struct { volatile uint32_t transfer_count; } ch[16]; } dma_hw_t;
+typedef struct { struct { volatile uint32_t transfer_count, al1_ctrl; } ch[16]; } dma_hw_t;
 extern adc_hw_t mock_adc; extern dma_hw_t mock_dma;
 #define adc_hw (&mock_adc)
 #define dma_hw (&mock_dma)

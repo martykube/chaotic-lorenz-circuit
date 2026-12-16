@@ -66,7 +66,7 @@ void gpio_put_masked(uint32_t m, uint32_t x) { pins = (pins & ~m) | (x & m); fpr
 void adc_run(bool on) { if (on && !adc_on) nread = 0; adc_on = on; }
 void adc_set_clkdiv(float d) { mock_adc.div = (uint32_t)(d * 256 + .5f); }
 int dma_claim_unused_channel(bool r) { static int n; return n++; }
-void dma_channel_configure(int c, const dma_channel_config *f, volatile void *w, const volatile void *r, uint32_t n, bool t) { ch[c].base = ch[c].wr = w; ch[c].count = ch[c].reload = mock_dma.ch[c].transfer_count = n; }
+void dma_channel_configure(int c, const dma_channel_config *f, volatile void *w, const volatile void *r, uint32_t n, bool t) { mock_dma.ch[c].al1_ctrl |= 1; ch[c].base = ch[c].wr = w; ch[c].count = ch[c].reload = mock_dma.ch[c].transfer_count = n; }
 bool dma_channel_get_irq0_status(int c) { return irq_pend[c]; }
 void dma_channel_acknowledge_irq0(int c) { irq_pend[c] = false; }
 void dma_channel_start(int c) { cur = c; }
@@ -91,7 +91,7 @@ uint32_t tud_cdc_write_available(void) { return 4096; }
 uint32_t tud_cdc_write(const void *b, uint32_t n) { return fwrite(b, 1, n, stdout); }
 void tud_cdc_write_flush(void) { fflush(stdout); static int n; if (eof && !adc_on && n++ > 3) exit(0); }
 void adc_init(void) {} void adc_gpio_init(int p) {} void adc_fifo_drain(void) {} void adc_select_input(int c) {} void adc_set_round_robin(int m) {}
-void adc_fifo_setup(bool a, bool b, int c, bool d, bool e) {} void dma_channel_abort(int c) {}
+void adc_fifo_setup(bool a, bool b, int c, bool d, bool e) {} void dma_channel_abort(int c) { if (mock_dma.ch[c].al1_ctrl & 1) fprintf(stderr, "E5 channel %d stopped while enabled\n", c); }
 dma_channel_config dma_channel_get_default_config(int c) { dma_channel_config x = {0}; return x; }
 void channel_config_set_transfer_data_size(dma_channel_config *c, int s) {} void channel_config_set_read_increment(dma_channel_config *c, bool b) {}
 void channel_config_set_write_increment(dma_channel_config *c, bool b) {} void channel_config_set_dreq(dma_channel_config *c, int d) {}
