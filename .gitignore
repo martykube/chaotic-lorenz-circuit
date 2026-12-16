@@ -1,1 +1,9 @@
+.venv/
+firmware/build/
+data/
 __pycache__/
+*.kicad_prl
+circuit/kicad/*.dsn
+circuit/kicad/*.ses
+circuit/kicad/*.placed.kicad_pcb
+circuit/kicad/*-backups/
