@@ -51,17 +51,17 @@ at('FB1', 26.0, 3.6, 90); at('C19', 26.0, 8.2, 90); at('U5', 30.5, 7.0)
 at('C20', 52.0, 4.0); at('C21', 52.0, 9.0); at('L1', 56.5, 4.0); at('L2', 56.5, 9.0); at('C22', 61.0, 4.0); at('C23', 61.0, 9.0)
 # --- ADC level shifters next to the Pico ADC pins
 at('U2', 34.0, 32.0, 90); grid([f'R{i}' for i in range(11, 20)], 26.5, 18.0, 3); grid(['D1', 'D2', 'D3'], 27.0, 40.0, 3, dx=4.4)
-grid(['C12', 'C13', 'C14', 'C15', 'C16', 'R25'], 26.5, 44.0, 3)
+grid(['C12', 'C13', 'C14', 'R25'], 26.5, 44.0, 3); at('C16', 34.0, 27.3); at('C15', 34.0, 36.7)
 # --- references
 at('U7', 46.0, 18.0); grid(['R20', 'C17', 'R21', 'R22', 'C18'], 43.5, 21.5, 2)
 # --- core: U1, integrator caps, input resistors, hold switch in one column so N1-N3 and S1-S3 stay short
-at('U1', 62.0, 32.0, 90); at('C4', 69.5, 30.0, 90); at('C5', 69.5, 34.5, 90); grid(['C1', 'C2', 'C3'], 56.0, 40.0, 3, dx=6.0)
+at('U1', 62.0, 32.0, 90); at('C5', 62.0, 27.3); at('C4', 62.0, 36.8); grid(['C1', 'C2', 'C3'], 56.0, 40.2, 3, dx=6.0)
 grid(['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'], 54.0, 43.5, 4, dx=4.6, dy=2.6); at('U6', 61.0, 53.0, 90)
 grid(['C10', 'C11'], 71.0, 50.0, 1); grid(['R8', 'R9', 'R10'], 71.0, 57.0, 3); at('U8', 78.0, 51.0); at('R23', 83.0, 51.0)
 # --- multipliers on the right
-at('U3', 82.0, 24.0); at('U4', 82.0, 38.0); grid(['C6', 'C7'], 89.5, 22.5, 1); grid(['C8', 'C9'], 89.5, 36.5, 1)
+at('U3', 82.0, 24.0); at('U4', 82.0, 38.0); at('C6', 87.6, 24.6); at('C7', 76.4, 24.6, 180); at('C8', 87.6, 38.6); at('C9', 76.4, 38.6, 180)
 at('J1', 30.0, 66.0, 90)
-for r, (x, y) in zip(['H1', 'H2', 'H3', 'H4'], [(96.5, 3.5), (96.5, 66.5), (3.5, 66.5), (70.0, 66.5)]): at(r, x, y)
+for r, (x, y) in zip(['H1', 'H2', 'H3', 'H4'], [(96.5, 3.5), (96.5, 66.5), (3.5, 66.5), (58.5, 66.5)]): at(r, x, y)
 
 # --- outline
 def seg(x1, y1, x2, y2):
@@ -101,6 +101,8 @@ for x1, y1, x2, y2 in [(0, 0, W, 1.0), (0, H - 1.0, W, H), (0, 0, 1.0, H), (W - 
     b.Add(k)
 
 
+sys.path.insert(0, '../art'); import to_kicad
+print('gold keepout', to_kicad.add_keepout(b))
 pcbnew.SaveBoard('lorenz.kicad_pcb', b)
 print('saved', len(fps), 'footprints,', len(nets), 'nets')
 print('DSN', pcbnew.ExportSpecctraDSN(b, 'lorenz.dsn'))

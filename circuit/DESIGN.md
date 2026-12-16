@@ -34,3 +34,7 @@ Noise: no noise hardware on the board. Measurement noise is added in software to
 ## Layout, first pass (2026-12-15 evening)
 
 `gen_pcb.py` -> Freerouting -> `finish_pcb.py`. 100 x 70 mm, 4 layers. DRC: 0 violations, 0 unconnected. Summing nodes N1-N3 26-37 mm, S1-S3 14-20 mm of track. Power module top-left by the Pico, away from the integrators. No artwork yet. Module body side relative to its pins is not certain from the datasheet, so space is reserved on both sides.
+
+## Artwork and layout, second pass (2026-12-15 evening)
+
+House badge shared with the jerk board (rings, lettering, halo) with the simulated Lorenz attractor in exposed copper; dedication to Dr. Edward N. Lorenz on the back. Test header labelled, filter capacitors moved next to their chips. DRC: 0 errors, 0 unconnected, 3 silkscreen warnings (reference text touching pads). The butterfly is gold only with ENIG finish; with HASL it is silver.

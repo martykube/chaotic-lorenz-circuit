@@ -34,6 +34,7 @@ import re as _re
 for fp in b.GetFootprints():
     if _re.match(r'^(R|C|D|FB|L)\d', fp.GetReference()):
         t = fp.Reference(); t.SetTextSize(pcbnew.VECTOR2I(MM(0.8), MM(0.8))); t.SetTextThickness(MM(0.15))
+import sys; sys.path.insert(0, '../art'); import to_kicad; to_kicad.add_art(b)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pcbnew.SaveBoard('lorenz.kicad_pcb', b)
 print('tracks', len(b.GetTracks()))
