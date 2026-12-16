@@ -10,3 +10,10 @@
   - **Calibration is therefore required**: the board needs a way to inject known voltages and read multiplier gain and offset.
 - ADC range: signals near +-10 V must be divided to 0-3.3 V with clamps that cannot feed +-12 V into the Pico.
 - Plan: 5 bare boards, 2 assembled (multipliers dominate the cost).
+
+## Core design passed simulation (2026-12-15 evening)
+
+- `circuit/design.py`: tau = 47 ms, three inverting integrators (X, YM = -y, Z), two AD633 (W1 = -X*Z/10 by swapping an input pair, W2 = X*YM/10), no extra inverters. RXX 100k, RXY 71.5k, RYX 49.9k, RYY 1M, RYW 25.5k, RZZ 374k, RZW 63.4k.
+- `spice_core.py`: ideal + 6 toleranced boards all keep switching lobes over 6 s; signals within +-8.6 V.
+- **Hold-and-release calibration** (`calib.py`): one 74HC4053 at the summing nodes (near 0 V, so a low-voltage switch is fine) sends each integrator's input current to RUN or ground. Freeze two signals at random chaotic values, release the third, fit its equation. Independent of the chaotic records. 120 releases per channel, 24 simulated boards, 90th percentile: every eigenvalue within 0.4 %, growth rate at C+- within 0.009, with AD633 nonlinearity 0.4 % FS and ADC bow 2 LSB (ADC noise and bow ASSUMED; hold droop and switch charge injection not yet simulated).
+- AD633 datasheet read directly (Rev. E, 2002, UNL copy; check a newer revision): operating supply +-8 to +-18 V, 6 mA max quiescent. SOIC pins: 1 Y1, 2 Y2, 3 -VS, 4 Z, 5 W, 6 +VS, 7 X1, 8 X2 (DIP differs).
