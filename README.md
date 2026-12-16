@@ -17,7 +17,7 @@ Three op-amp integrators and two AD633 multipliers. The curved (product) terms a
 | `circuit/truth_mc.py` | Uncertainty without calibration |
 | `circuit/pick_resistors.py` | Search for in-stock precision resistors |
 
-Status (2026-12-15): core simulated; schematic drawn and checked in simulation; first layout routed, not yet reviewed; firmware not started. Nothing built or measured yet.
+Status (2026-12-15): core simulated; schematic drawn and checked in simulation; layout done and JLC files built, not ordered; firmware not started. Nothing built or measured yet.
 
 ## Licences
 - Hardware (everything under `circuit/`): **CERN-OHL-S-2.0**

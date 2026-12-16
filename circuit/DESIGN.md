@@ -38,3 +38,8 @@ Noise: no noise hardware on the board. Measurement noise is added in software to
 ## Artwork and layout, second pass (2026-12-15 evening)
 
 House badge shared with the jerk board (rings, lettering, halo) with the simulated Lorenz attractor in exposed copper; dedication to Dr. Edward N. Lorenz on the back. Test header labelled, filter capacitors moved next to their chips. DRC: 0 errors, 0 unconnected, 3 silkscreen warnings (reference text touching pads). The butterfly is gold only with ENIG finish; with HASL it is silver.
+
+## JLC files (2026-12-15 evening)
+
+`kicad/export_jlc.py` -> `kicad/jlcpcb/`. 27 BOM lines, 60 placements. Schematic parity: 0 issues. U5 (A0515S-1WR3, through-hole), the Pico sockets and J1 are NOT in the assembly files: 5 of each to buy and hand-solder. The catalog mirror knows all 27 parts but returned no stock figure for most, so confirm stock in JLC's BOM page. CHECK in JLC's preview: pin 1 on U1-U4, U6, and orientation of U7, U8, D1-D3.
+Order settings: 5 boards, 4 layers, 100 x 70 mm, all 5 assembled, top side; ENIG if the butterfly should be gold.
