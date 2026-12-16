@@ -47,4 +47,4 @@ Order settings: 5 boards, 4 layers, 100 x 70 mm, all 5 assembled, top side; ENIG
 ## Hand-soldered parts (2026-12-15)
 
 - **U5: Traco TMA 0515D** (DigiKey 1951-2718-ND, 170 in stock, $5.38 at 5+; Mouser 495-TMA-0515D, 1,467 in stock, $5.01). Datasheet Rev. Oct 2026 read: pins 1 +Vin, 2 -Vin, 4 -Vout, 5 Common, 6 +Vout, same spacing as the A0515S footprint; +-34 mA, +-3 % set accuracy (full load), unregulated, 50 mVpp typical ripple, 100 uF max per output. Light-load voltage is in an application note not read: MEASURE it on the bench (must stay under 18 V). The datasheet advises against traces under the converter; one solder-masked trace and the ground pour are there.
-- Pico sockets 2x PPTC201LFBN-RC per board; J1 PREC010SAAN-RC; Pico 2 H (SC1632).
+- Same as the jerk boards: sockets 2x SSK02-FPH-254-A20 per board, J1 SSK01-MPH-254-A10, Pico 2 H (SC1632).
