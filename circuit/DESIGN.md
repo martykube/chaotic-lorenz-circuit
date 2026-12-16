@@ -30,3 +30,7 @@ Noise: no noise hardware on the board. Measurement noise is added in software to
 - ADC: 1.625 V - 0.15*in.
 - ERC: 0 errors, 4 harmless warnings.
 - `spice_netlist.py` builds the simulation from the drawn netlist: chaotic at 12.75 / 15 / 17.25 V, recovers from four rail starts, and HOLD end points equal the hand-calculated values. Op-amps, references and switches are simplified models; supply ripple, switch charge injection and leakage are not modelled.
+
+## Layout, first pass (2026-12-15 evening)
+
+`gen_pcb.py` -> Freerouting -> `finish_pcb.py`. 100 x 70 mm, 4 layers. DRC: 0 violations, 0 unconnected. Summing nodes N1-N3 26-37 mm, S1-S3 14-20 mm of track. Power module top-left by the Pico, away from the integrators. No artwork yet. Module body side relative to its pins is not certain from the datasheet, so space is reserved on both sides.
