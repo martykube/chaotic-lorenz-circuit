@@ -1,0 +1,12 @@
+# Chaotic Lorenz circuit: feasibility, 2026-12-15 (no schematic yet)
+
+- Two AD633 multipliers (SOIC-8) + op-amp integrators. Datasheet (seen via search excerpts; read in full before layout): total error 1 % typ / 2 % max, scale error 0.25 % typ, output offset 5 mV typ / 50 max, input offset 5 / 30 mV.
+- **Supply: needs about +-12 V.** The jerk board's +5 / -3.9 V will not do. Candidate: A0512S-1WR3 isolated 5 V -> +-12 V module (C5369386, $1.88, 3,170 in stock; through-hole) + filtering. Check AD633 supply range, total current against 1 W, and ripple at the ADC.
+- JLC stock 2026-12-15 (catalog mirror): AD633ARZ-R7 C77810 $17.20, 96 pcs; AD633JRZ-R7 C412448 $18.73, 227 pcs.
+- Truth (circuit/truth_mc.py, sigma 10, rho 28, beta 8/3), 95 % ranges:
+  - typical parts, uncalibrated: real eigenvalue +-0.9 %, Im +-1.1 %, Re of complex pair 0.093 +-0.032
+  - pessimistic multipliers: Re +-0.146, so even its sign is unsure
+  - calibrated (gains 0.2 %, offsets 1 mV): real +-0.2 %, Im +-0.3 %, Re +-0.007
+  - **Calibration is therefore required**: the board needs a way to inject known voltages and read multiplier gain and offset.
+- ADC range: signals near +-10 V must be divided to 0-3.3 V with clamps that cannot feed +-12 V into the Pico.
+- Plan: 5 bare boards, 2 assembled (multipliers dominate the cost).
