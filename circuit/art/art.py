@@ -61,6 +61,7 @@ def back():
     text_center(d, (38, 52.0), 'For Dr. Edward N. Lorenz, 1917-2008', font(FB, 1.6))
     text_center(d, (38, 56.6), 'NOT TO BE USED FOR WEATHER FORECASTING', font(FB, 2.0))
     text_center(d, (38, 59.6), 'or navigation', font(FB, 1.4))
+    text_center(d, (38, 62.6), 'Open hardware: github.com/martykube/chaotic-lorenz-circuit', font(FB, 1.5))
     return s, g
 
 def front():
