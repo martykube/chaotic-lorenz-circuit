@@ -9,7 +9,7 @@
   - calibrated (gains 0.2 %, offsets 1 mV): real +-0.2 %, Im +-0.3 %, Re +-0.007
   - **Calibration is therefore required**: the board needs a way to inject known voltages and read multiplier gain and offset.
 - ADC range: signals near +-10 V must be divided to 0-3.3 V with clamps that cannot feed +-12 V into the Pico.
-- Plan: 5 bare boards, 2 assembled (multipliers dominate the cost).
+- Order: 5 boards, all 5 assembled (Marty, 2026-12-15). 10 multipliers, about $170-190 at catalog prices.
 
 ## Core design passed simulation (2026-12-15 evening)
 
