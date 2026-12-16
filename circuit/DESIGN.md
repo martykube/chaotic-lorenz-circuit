@@ -56,5 +56,5 @@ Order settings: 5 boards, 4 layers, 100 x 70 mm, all 5 assembled, top side; ENIG
 - **Smaller signals to fit +-12 V.** RYW 15k, RZW 40.2k; scales 3.05 / 4.59 / 7.52; sigma 10.000, rho 28.041, beta 2.679 unchanged. ADC: 1.70 V - 0.2*in.
 - **Checks.** Netlist SPICE is chaotic at +-12.6, 12, 11.4 and 10.7 V (the last stands for low USB, where the regulators drop out) and from 4 rail starts. Calibration simulation (24 boards, assumed ADC errors): eigenvalues within 0.24 % at the 90th percentile. ERC 0 errors, DRC 0 errors and 0 unconnected (4 cosmetic silkscreen warnings), parity 0 issues.
 - **Now 28 BOM lines, 64 placements.** Still hand-soldered: U5, Pico sockets, J1.
-- **Not verified:** SOT-89 rotation in the CPL (180 is a guess; check U9 and U10 pin 1 in the JLC preview), JLC stock, OPA4171 supply current, supply ripple, module voltage on the real board.
+- **Not verified:** JLC preview 2026-12-15 showed U10 turned 180 and both SOT-89s 0.65 mm right, corrected in the CPL; recheck after re-upload, OPA4171 supply current, supply ripple, module voltage on the real board.
 - **First power-up:** meter J1 +12V and -12V before anything else.

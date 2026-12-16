@@ -27,6 +27,8 @@ for m in re.finditer(r'\(comp \(ref "([^"]+)"\)(.*?)\(sheetpath', net, re.S):
     lcsc[m.group(1)] = f.group(1) if f else ''
 
 OFFSET = [('SOIC', -90), ('SOT-23', 180), ('SOT-89', 180), ('WSON', -90), ('SOD-123', 0)]
+# JLC preview 2026-12-15: L79L12 (U10) model is 180 from the L78L12 (U9); both SOT-89 models sit 0.65 mm right
+REF_ROT = {'U10': 180}; REF_DX = {'U9': -0.65, 'U10': -0.65}
 SKIP = re.compile(r'^(A|J|H)\d|^U5$')      # U5 power module is through-hole, hand-soldered
 b = pcbnew.LoadBoard('lorenz.kicad_pcb')
 bom = collections.OrderedDict(); cpl = []
@@ -38,9 +40,9 @@ for fp in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
     name = fp.GetFPID().GetLibItemName().wx_str()
     key = (fp.GetValue(), name, pid)
     bom.setdefault(key, []).append(ref)
-    rot = fp.GetOrientationDegrees() + next((o for k, o in OFFSET if k in name), 0)
+    rot = fp.GetOrientationDegrees() + next((o for k, o in OFFSET if k in name), 0) + REF_ROT.get(ref, 0)
     p = fp.GetPosition()
-    cpl.append([ref, f'{pcbnew.ToMM(p.x):.3f}mm', f'{-pcbnew.ToMM(p.y):.3f}mm',
+    cpl.append([ref, f'{pcbnew.ToMM(p.x) + REF_DX.get(ref, 0):.3f}mm', f'{-pcbnew.ToMM(p.y):.3f}mm',
                 'Top' if fp.GetLayer() == pcbnew.F_Cu else 'Bottom', f'{rot % 360:.0f}'])
 with open(f'{OUT}/lorenz-BOM-JLCPCB.csv', 'w', newline='') as f:
     w = csv.writer(f); w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #'])
