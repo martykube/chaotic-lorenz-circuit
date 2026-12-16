@@ -30,5 +30,5 @@ RZW w2 s3 {r['RZW']}
 if __name__ == '__main__':
     print({k: f'{v/1e3:g}k' for k, v in R.items()})
     for s in [None, 1, 2, 3, 4, 5, 6]:
-        v = ngs.run(net(R, s), ['time', 'x', 'ym', 'z', 'w1', 'w2']); m = v['time'] > .5; X = v['x'][m]; sw = np.sum(np.diff(np.sign(X)) != 0); late = v['x'][v['time'] > 4]
+        v = ngs.run(net(R, s), ['time', 'x', 'ym', 'z', 'w1', 'w2']); m = v["time"] > .5; X = v['x'][m]; sw = np.sum(np.diff(np.sign(X)) != 0); late = v['x'][v['time'] > 4]
         print('ideal' if s is None else f'tol {s}', ' '.join(f"{k}[{v[k][m].min():+.2f},{v[k][m].max():+.2f}]" for k in ('x', 'ym', 'z', 'w1', 'w2')), 'lobe switches', sw, 'late std %.2f' % late.std(), flush=True)

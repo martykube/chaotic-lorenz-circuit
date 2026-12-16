@@ -2,7 +2,7 @@
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data. Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
-    x' = 10 (y - x)     y' = x (28 - z) - y     z' = x y - (8/3) z        (one time unit = 47 ms, nominal)
+    x' = 10 (y - x)     y' = x (28 - z) - y     z' = x y - (8/3) z        (one time unit = 35 ms, nominal)
 
 Three op-amp integrators and two AD633 multipliers. The curved (product) terms are the point: the jerk circuit's equations are straight-line near its fixed points, and these are not.
 

@@ -17,3 +17,8 @@
 - `spice_core.py`: ideal + 6 toleranced boards all keep switching lobes over 6 s; signals within +-8.6 V.
 - **Hold-and-release calibration** (`calib.py`): one 74HC4053 at the summing nodes (near 0 V, so a low-voltage switch is fine) sends each integrator's input current to RUN or ground. Freeze two signals at random chaotic values, release the third, fit its equation. Independent of the chaotic records. 120 releases per channel, 24 simulated boards, 90th percentile: every eigenvalue within 0.4 %, growth rate at C+- within 0.009, with AD633 nonlinearity 0.4 % FS and ADC bow 2 LSB (ADC noise and bow ASSUMED; hold droop and switch charge injection not yet simulated).
 - AD633 datasheet read directly (Rev. E, 2002, UNL copy; check a newer revision): operating supply +-8 to +-18 V, 6 mA max quiescent. SOIC pins: 1 Y1, 2 Y2, 3 -VS, 4 Z, 5 W, 6 +VS, 7 X1, 8 X2 (DIP differs).
+
+## In-stock resistors (2026-12-15, supersedes the values above)
+
+RXX 75k, RXY 49.9k, RYX 40.2k, RYY 750k, RYW 20k, RZZ 280k, RZW 46.4k, all 0.1 % 0603 in stock per catalog mirror (confirm on JLC). sigma 10.000, rho 28.041, beta 2.679; tau = 750k x 47n = 35.25 ms; scales 2.46 / 3.70 / 5.64. SPICE (ideal + 6 toleranced) and calibration rerun: both still pass, every eigenvalue within 0.4 % (90th percentile, 24 boards, same assumed ADC errors).
+Noise: no noise hardware on the board. Measurement noise is added in software to clean recordings; firmware averages several ADC readings per sample.

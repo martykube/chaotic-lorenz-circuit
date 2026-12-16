@@ -9,7 +9,7 @@ def board(g, nl):
         X, Y, Z = v; n = lambda a, b: nl*a*(a*a/100-1)*b/10; w1 = -(k[0]*(X+o[0])*(Z+o[1])/10+n(X, Z))+o[2]; w2 = k[1]*(X+o[3])*(Y+o[4])/10+n(X, Y)+o[5]
         return -np.array([((X-oo[0])/e['RXX']+(Y-oo[0])/e['RXY'])/c[0], ((X-oo[1])/e['RYX']+(Y-oo[1])/e['RYY']+(w1-oo[1])/e['RYW'])/c[1], ((Z-oo[2])/e['RZZ']+(w2-oo[2])/e['RZW'])/c[2]])*TAU
     return f
-c0 = np.sqrt(72.); P = [np.zeros(3), np.array([c0/SX, -c0/SY, 27/SZ]), np.array([-c0/SX, c0/SY, 27/SZ])]; SD = np.array([7.9/SX, 9/SY, 8.6/SZ])
+c0 = np.sqrt(BETA*(RHO-1)); P = [np.zeros(3), np.array([c0/SX, -c0/SY, (RHO-1)/SZ]), np.array([-c0/SX, c0/SY, (RHO-1)/SZ])]; SD = np.array([7.9/SX, 9/SY, 8.6/SZ])
 def eig(f, p):
     x = fsolve(f, p, xtol=1e-12); J = np.stack([(f(x+h)-f(x-h))/2e-5 for h in 1e-5*np.eye(3)], 1); e = np.linalg.eigvals(J).astype(complex); return x, e[np.lexsort((-e.imag, -e.real.round(9)))]
 def run(seed, nl, bow, K=120):
@@ -28,7 +28,7 @@ def run(seed, nl, bow, K=120):
             M = np.zeros((len(S[0][0]),)*2); q = np.zeros(len(M)); D = []
             for B, T, y in S: E = np.exp(b*T); G = (E-1)/b; Eh = E/np.linalg.norm(E); G = G-Eh*(Eh@G); yy = y-Eh*(Eh@y); D.append((B, G, yy)); M += np.outer(B, B)*(G@G); q += B*(G@yy)
             c = np.linalg.solve(M, q); return c, np.concatenate([yy-G*(B@c) for B, G, yy in D])
-        b = least_squares(lambda b: solve(b[0])[1], [(-10, -1, -8/3)[i]], x_scale=.1).x[0]; fit.append((solve(b)[0], b))
+        b = least_squares(lambda b: solve(b[0])[1], [(-SIGMA, -1, -BETA)[i]], x_scale=.1).x[0]; fit.append((solve(b)[0], b))
     F = lambda v: np.array([fit[0][0]@basis[0](v[2], v[1])+fit[0][1]*v[0], fit[1][0]@basis[1](v[0], v[2])+fit[1][1]*v[1], fit[2][0]@basis[2](v[0], v[1])+fit[2][1]*v[2]])
     out = []
     for p in P: (x, e), (y, d) = eig(f, p), eig(F, p); out += [np.linalg.norm((x-y)/SD), *(abs(d-e)/abs(e)), abs(d[0].real-e[0].real)]
