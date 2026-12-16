@@ -16,8 +16,12 @@ Three op-amp integrators and two AD633 multipliers. The curved (product) terms a
 | `circuit/calib.py` | Simulated calibration and its error |
 | `circuit/truth_mc.py` | Uncertainty without calibration |
 | `circuit/pick_resistors.py` | Search for in-stock precision resistors |
+| `firmware/` | Pico 2 firmware and its USB protocol |
+| `bench/capture.py` | Record calibrations and chaotic runs (`--fake` needs no board) |
+| `bench/fit_cal.py` | Calibration runs -> equations, fixed points, eigenvalues |
+| `bench/test_firmware.py` | Tests the firmware code against simulated boards |
 
-Status (2026-12-15): core simulated; schematic drawn and checked in simulation; layout done and JLC files built, not ordered; firmware not started. Nothing built or measured yet.
+Status (2026-12-15): core simulated; schematic drawn and checked in simulation; 5 boards ordered from JLC; firmware and capture tools written and tested against a simulated board. Nothing measured on real hardware yet.
 
 ## Licences
 - Hardware (everything under `circuit/`): **CERN-OHL-S-2.0**
