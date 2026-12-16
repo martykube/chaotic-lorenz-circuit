@@ -69,7 +69,7 @@ def front():
     d.text((mm(x0), mm(59.4)), 'CHAOTIC LORENZ CIRCUIT  v1.0', font=font(FB, 1.75), fill=255)
     d.text((mm(x0), mm(62.1)), 'σ = 10   ρ = 28   β = 8/3', font=font(FB, 1.5), fill=255)
     d.text((mm(x0), mm(64.6)), 'Marty Kube 2026  •  CERN-OHL-S-2.0', font=font(FB, 1.15), fill=255)
-    for k, n in enumerate(('X', '-Y', 'Z', 'W1', 'W2', '2V5', '+15V', '-15V', 'GND', 'GND')):      # J1 signal names, reading upwards
+    for k, n in enumerate(('X', '-Y', 'Z', 'W1', 'W2', '2V5', '+12V', '-12V', 'GND', 'GND')):      # J1 signal names, reading upwards
         t = Image.new('L', (mm(5), mm(1.8)), 0); ImageDraw.Draw(t).text((mm(.1), mm(.2)), n, font=font(FB, 1.15), fill=255); t = t.rotate(90, expand=True)
         s.paste(t, (mm(30+2.54*k)-t.size[0]//2, mm(64.2)-t.size[1]))
     text_center(d, (36.8, 14.0), '+-15 V MODULE', font(FB, 1.1))

@@ -6,8 +6,8 @@ for m in re.finditer(r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)(?=\(net \(co
     for r, p in re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"', m.group(2)): pin[r, p] = m.group(1).lstrip('/')
 nn = lambda n: '0' if n in ('GND', 'AGND') else 'n_' + re.sub(r'\W', lambda c: {'+': 'p', '-': 'm'}.get(c.group(), '_'), n).lower()
 g = lambda r, p: nn(pin[r, str(p)]); num = lambda v: float(re.match(r'[\d.]+', v)[0]) * {'k': 1e3, 'n': 1e-9, 'u': 1e-6, 'R': 1, 'M': 1e6}[re.match(r'[\d.]+(.)', v)[1]]
-def net(vs=15., ic=(.4, -.3, 4), hold=None, tend=5):
-    o = ['* from netlist', f'VP {nn("+15V")} 0 {vs}', f'VN {nn("-15V")} 0 {-vs}', f'V3 {nn("3V3")} 0 3.3', f'V5 {nn("+5V")} 0 5', '.model DS D(IS=1u RS=1)']
+def net(vs=12., ic=(.4, -.3, 4), hold=None, tend=5):
+    o = ['* from netlist', f'VP {nn("+12V")} 0 {vs}', f'VN {nn("-12V")} 0 {-vs}', f'V3 {nn("3V3")} 0 3.3', f'V5 {nn("+5V")} 0 5', '.model DS D(IS=1u RS=1)']
     for u in ('U7', 'U8'): o.append(f'VZ{u} {g(u,1)} {g(u,2)} 2.5')   # LM4040 as ideal 2.5 V
     for r, v in val.items():
         if re.match(r'R\d', r): o.append(f'{r} {g(r,1)} {g(r,2)} {max(num(v), .01)}')
@@ -26,7 +26,7 @@ def net(vs=15., ic=(.4, -.3, 4), hold=None, tend=5):
     return '\n'.join(o + ['.options method=gear reltol=1e-5', f'.tran 50u {tend} 0 50u uic'])
 if __name__ == '__main__':
     V = ['x', 'ym', 'z', 'w1', 'w2', 'adc0', 'adc1', 'adc2']; nm = [nn(a) for a in ('X', 'YM', 'Z', 'W1', 'W2', 'ADC0', 'ADC1', 'ADC2')]
-    for lab, kw in [('+-15 V', {}), ('+-12.75 V', dict(vs=12.75)), ('+-17.25 V', dict(vs=17.25)), ('start rails +++', dict(ic=(14, 14, 14))), ('start rails -+-', dict(ic=(-14, 14, -14))), ('start rails ++-', dict(ic=(14, 14, -14))), ('start rails --- at 12.75', dict(vs=12.75, ic=(-12, -12, -12)))]:
+    for lab, kw in [('+-12 V', {}), ('+-11.4 V', dict(vs=11.4)), ('+-12.6 V', dict(vs=12.6)), ('sagging +-10.7 V', dict(vs=10.7)), ('start rails +++', dict(ic=(11, 11, 11))), ('start rails -+-', dict(ic=(-11, 11, -11))), ('start rails ++-', dict(ic=(11, 11, -11))), ('start rails --- at 11.4', dict(vs=11.4, ic=(-11, -11, -11)))]:
         v = ngs.run(net(**kw), ['time'] + nm); m = v['time'] > 1; X = v[nm[0]][m]
         print(f'{lab:26s}', ' '.join(f'{a}[{v[b][m].min():+.2f},{v[b][m].max():+.2f}]' for a, b in zip(V, nm)), 'switches', int(np.sum(np.diff(np.sign(X)) != 0)), flush=True)
     for h in (('HY', 'HZ'), ('HX', 'HZ'), ('HX', 'HY')):

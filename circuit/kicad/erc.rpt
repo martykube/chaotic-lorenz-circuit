@@ -1,4 +1,4 @@
-ERC report (2026-12-15T19:42:43-0500, Encoding UTF8)
+ERC report (2026-12-15T20:40:37-0500, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
@@ -14,8 +14,5 @@ Report includes: Errors, Warnings, Exclusions
     ; warning
     @(243.84 mm, 121.92 mm): Symbol U6 Pin 3 [C1, Bidirectional, Line]
     @(360.68 mm, 134.62 mm): Symbol A1 Pin 3 [GND, Power output, Line]
-[footprint_link_issues]: The current configuration does not include the footprint library 'lorenz'.
-    ; warning
-    @(231.14 mm, 243.84 mm): Symbol U5 [A0515S]
 
- ** ERC messages: 4  Errors 0  Warnings 4
+ ** ERC messages: 3  Errors 0  Warnings 3

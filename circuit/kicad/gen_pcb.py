@@ -49,6 +49,7 @@ at('A1', 3.5, 3.0)
 # --- power: isolated module in the top-left next to VBUS, far from the integrators; LC filter to its right
 at('FB1', 26.0, 3.6, 90); at('C19', 26.0, 8.2, 90); at('U5', 30.5, 7.0)
 at('C20', 52.0, 4.0); at('C21', 52.0, 9.0); at('L1', 56.5, 4.0); at('L2', 56.5, 9.0); at('C22', 61.0, 4.0); at('C23', 61.0, 9.0)
+at('U9', 66.6, 4.6); at('C24', 72.0, 4.0); at('U10', 66.6, 11.0); at('C25', 72.0, 10.5)
 # --- ADC level shifters next to the Pico ADC pins
 at('U2', 34.0, 32.0, 90); grid([f'R{i}' for i in range(11, 20)], 26.5, 18.0, 3); grid(['D1', 'D2', 'D3'], 27.0, 40.0, 3, dx=4.4)
 grid(['C12', 'C13', 'C14', 'R25'], 26.5, 44.0, 3); at('C16', 34.0, 27.3); at('C15', 34.0, 36.7)
@@ -76,7 +77,7 @@ ns = ds.m_NetSettings
 dflt = ns.GetDefaultNetclass(); dflt.SetTrackWidth(MM(0.2)); dflt.SetClearance(MM(0.2)); dflt.SetViaDiameter(MM(0.6)); dflt.SetViaDrill(MM(0.3))
 pw = pcbnew.NETCLASS('Power'); pw.SetTrackWidth(MM(0.4)); pw.SetClearance(MM(0.2)); pw.SetViaDiameter(MM(0.7)); pw.SetViaDrill(MM(0.35))
 ns.SetNetclass('Power', pw)
-for n in ['/VBUS', '/+5V', '/+15V', '/-15V', '/VP', '/VN', '/3V3', '/GND', '/AGND']:
+for n in ['/VBUS', '/+5V', '/+12V', '/-12V', '/VP', '/VN', '/VPF', '/VNF', '/3V3', '/GND', '/AGND']:
     ns.SetNetclassPatternAssignment(n, 'Power')
 b.SynchronizeNetsAndNetClasses(True)
 

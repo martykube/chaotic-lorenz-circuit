@@ -26,7 +26,7 @@ for m in re.finditer(r'\(comp \(ref "([^"]+)"\)(.*?)\(sheetpath', net, re.S):
     f = re.search(r'\(field \(name "LCSC"\) "([^"]*)"\)', m.group(2))
     lcsc[m.group(1)] = f.group(1) if f else ''
 
-OFFSET = [('SOIC', -90), ('SOT-23', 180), ('WSON', -90), ('SOD-123', 0)]
+OFFSET = [('SOIC', -90), ('SOT-23', 180), ('SOT-89', 180), ('WSON', -90), ('SOD-123', 0)]
 SKIP = re.compile(r'^(A|J|H)\d|^U5$')      # U5 power module is through-hole, hand-soldered
 b = pcbnew.LoadBoard('lorenz.kicad_pcb')
 bom = collections.OrderedDict(); cpl = []

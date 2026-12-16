@@ -1,17 +1,21 @@
 ** Drc report for lorenz.kicad_pcb **
-** Created on 2026-12-15T20:27:54-0500 **
+** Created on 2026-12-15T20:42:18-0500 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 3 DRC violations **
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(134.0000 mm, 135.2700 mm): Reference field of C15
+** Found 4 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(167.9600 mm, 106.9600 mm): Segment of U9 on F.Silkscreen
+    @(166.6000 mm, 107.5000 mm): Reference field of U10
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(135.8000 mm, 137.6000 mm): Reference field of D3
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(162.0000 mm, 135.3700 mm): Reference field of C4
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(134.0000 mm, 135.2700 mm): Reference field of C15
 
 ** Found 0 unconnected pads **
 

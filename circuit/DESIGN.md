@@ -48,3 +48,13 @@ Order settings: 5 boards, 4 layers, 100 x 70 mm, all 5 assembled, top side; ENIG
 
 - **U5: Traco TMA 0515D** (DigiKey 1951-2718-ND, 170 in stock, $5.38 at 5+; Mouser 495-TMA-0515D, 1,467 in stock, $5.01). Datasheet Rev. Oct 2026 read: pins 1 +Vin, 2 -Vin, 4 -Vout, 5 Common, 6 +Vout, same spacing as the A0515S footprint; +-34 mA, +-3 % set accuracy (full load), unregulated, 50 mVpp typical ripple, 100 uF max per output. Light-load voltage is in an application note not read: MEASURE it on the bench (must stay under 18 V). The datasheet advises against traces under the converter; one solder-masked trace and the ground pour are there.
 - Same as the jerk boards: sockets 2x SSK02-FPH-254-A20 per board, J1 SSK01-MPH-254-A10, Pico 2 H (SC1632).
+
+## Supply redesign: regulated +-12 V (2026-12-15, supersedes the supply, scale and ADC values above)
+
+- **Why.** Traco's characteristic curves (tma_characteristic_curves.pdf, p. 6) show the TMA 0515D typically at about 15.7 V at our estimated load (roughly a third of 34 mA), up to about +10 % across parts at light load, and a further roughly +20 to +25 % at 5.5 V input (values read off graphs). The stacked worst case passes the AD633's 18 V absolute maximum.
+- **Fix.** U9 L78L12ABUTR (C915681) and U10 L79L12ACUTR (C157399), SOT-89, after the LC filters, 1 uF at each output. Inputs rated 35 V. Pinouts checked against ST's drawings: L78L 1 OUT, 2 GND, 3 IN; L79L 1 GND, 2 IN, 3 OUT (the two differ).
+- **Smaller signals to fit +-12 V.** RYW 15k, RZW 40.2k; scales 3.05 / 4.59 / 7.52; sigma 10.000, rho 28.041, beta 2.679 unchanged. ADC: 1.70 V - 0.2*in.
+- **Checks.** Netlist SPICE is chaotic at +-12.6, 12, 11.4 and 10.7 V (the last stands for low USB, where the regulators drop out) and from 4 rail starts. Calibration simulation (24 boards, assumed ADC errors): eigenvalues within 0.24 % at the 90th percentile. ERC 0 errors, DRC 0 errors and 0 unconnected (4 cosmetic silkscreen warnings), parity 0 issues.
+- **Now 28 BOM lines, 64 placements.** Still hand-soldered: U5, Pico sockets, J1.
+- **Not verified:** SOT-89 rotation in the CPL (180 is a guess; check U9 and U10 pin 1 in the JLC preview), JLC stock, OPA4171 supply current, supply ripple, module voltage on the real board.
+- **First power-up:** meter J1 +12V and -12V before anything else.

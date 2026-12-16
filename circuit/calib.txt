@@ -1,0 +1,20 @@
+
+AD633 nonlinearity 0.0% FS, ADC bow 0 LSB: 90th percentile error over 24 boards
+  O  position 0.0001 std | eigenvalues rel. error 0.03% 0.02% 0.04% | growth rate abs error 0.0033
+  C+ position 0.0001 std | eigenvalues rel. error 0.01% 0.01% 0.05% | growth rate abs error 0.0002
+  C- position 0.0001 std | eigenvalues rel. error 0.01% 0.01% 0.05% | growth rate abs error 0.0004
+
+AD633 nonlinearity 0.4% FS, ADC bow 0 LSB: 90th percentile error over 24 boards
+  O  position 0.0003 std | eigenvalues rel. error 0.16% 0.03% 0.11% | growth rate abs error 0.0194
+  C+ position 0.0011 std | eigenvalues rel. error 0.07% 0.07% 0.10% | growth rate abs error 0.0038
+  C- position 0.0011 std | eigenvalues rel. error 0.06% 0.06% 0.09% | growth rate abs error 0.0037
+
+AD633 nonlinearity 0.0% FS, ADC bow 2 LSB: 90th percentile error over 24 boards
+  O  position 0.0076 std | eigenvalues rel. error 0.12% 0.08% 0.12% | growth rate abs error 0.0140
+  C+ position 0.0075 std | eigenvalues rel. error 0.10% 0.10% 0.07% | growth rate abs error 0.0015
+  C- position 0.0074 std | eigenvalues rel. error 0.06% 0.06% 0.08% | growth rate abs error 0.0017
+
+AD633 nonlinearity 0.4% FS, ADC bow 2 LSB: 90th percentile error over 24 boards
+  O  position 0.0075 std | eigenvalues rel. error 0.24% 0.08% 0.18% | growth rate abs error 0.0288
+  C+ position 0.0076 std | eigenvalues rel. error 0.12% 0.12% 0.12% | growth rate abs error 0.0048
+  C- position 0.0076 std | eigenvalues rel. error 0.13% 0.13% 0.13% | growth rate abs error 0.0052

@@ -288,11 +288,11 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/+15V"
+        "pattern": "/+12V"
       },
       {
         "netclass": "Power",
-        "pattern": "/-15V"
+        "pattern": "/-12V"
       },
       {
         "netclass": "Power",
@@ -301,6 +301,14 @@
       {
         "netclass": "Power",
         "pattern": "/VN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/VPF"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/VNF"
       },
       {
         "netclass": "Power",

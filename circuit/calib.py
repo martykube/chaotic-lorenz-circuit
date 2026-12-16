@@ -2,7 +2,7 @@
 Fit 13 bilinear coefficients jointly. Compare recovered fixed points/eigenvalues with the true (nonlinear) circuit.
 Assumed, to be replaced by bench values: ADC noise 1.5 LSB, ADC bow 2 LSB, AD633 X nonlinearity 0.4 % FS."""
 import numpy as np, warnings; from scipy.optimize import fsolve, least_squares; from scipy.integrate import solve_ivp; from design import *
-warnings.filterwarnings('ignore'); LSB = 22/4096
+warnings.filterwarnings('ignore'); LSB = 16.5/4096
 def board(g, nl):
     e = {k: v*(1+1e-3*g.uniform(-1, 1)) for k, v in R.items()}; c = C*(1+1e-2*g.uniform(-1, 1, 3)); o = g.normal(0, .005, 6); oo = g.normal(0, .001, 3); k = 1+.0025*g.normal(0, 1, 2)
     def f(v):
@@ -21,7 +21,7 @@ def run(seed, nl, bow, K=120):
         S = []
         for v in Y[i::3]:
             def h(t, u): w = v.copy(); w[i] = u[0]; return [f(w)[i]]
-            T = np.arange(1, 400)*dt; s = solve_ivp(h, (0, T[-1]), [v[i]], t_eval=T, rtol=1e-9, atol=1e-10).y[0]; bad = np.where(abs(s) > 9.5)[0]; n = bad[0] if len(bad) else len(s)
+            T = np.arange(1, 400)*dt; s = solve_ivp(h, (0, T[-1]), [v[i]], t_eval=T, rtol=1e-9, atol=1e-10).y[0]; bad = np.where(abs(s) > 7.4)[0]; n = bad[0] if len(bad) else len(s)
             if n > 8: a, b = oth[i]; S.append((basis[i](adc(v[a], a, 256), adc(v[b], b, 256)), T[:n], adc(s[:n], i)))
         # v(t) = v0 e^{bt} + a (e^{bt}-1)/b, a = basis . q : separable; b is the only nonlinear unknown
         def solve(b):
