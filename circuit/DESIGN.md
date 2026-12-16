@@ -22,3 +22,11 @@
 
 RXX 75k, RXY 49.9k, RYX 40.2k, RYY 750k, RYW 20k, RZZ 280k, RZW 46.4k, all 0.1 % 0603 in stock per catalog mirror (confirm on JLC). sigma 10.000, rho 28.041, beta 2.679; tau = 750k x 47n = 35.25 ms; scales 2.46 / 3.70 / 5.64. SPICE (ideal + 6 toleranced) and calibration rerun: both still pass, every eigenvalue within 0.4 % (90th percentile, 24 boards, same assumed ADC errors).
 Noise: no noise hardware on the board. Measurement noise is added in software to clean recordings; firmware averages several ADC readings per sample.
+
+## Schematic v1.0 (2026-12-15 evening): `kicad/gen_sch.py` (made by `make_gen.py` from the jerk generator)
+
+- **Supply changed to +-15 V** (YLPTEC A0515S-1WR3, C5369388, 354 in stock on the mirror; pinout and +-15 % accuracy read from the A_S-1WR3 datasheet). Reason: at a +-12 V module's low end (10.2 V) AD633 inputs only reach about +-6 V (datasheet TPC 3), and our signals reach +-8 V. At 12.75 V they reach about +-9 V; at 17.25 V we are under the 18 V limit. Through-hole.
+- HOLD switch runs on +3.3 V / -2.5 V at the summing nodes. No reset switch: the circuit starts from any tested state.
+- ADC: 1.625 V - 0.15*in.
+- ERC: 0 errors, 4 harmless warnings.
+- `spice_netlist.py` builds the simulation from the drawn netlist: chaotic at 12.75 / 15 / 17.25 V, recovers from four rail starts, and HOLD end points equal the hand-calculated values. Op-amps, references and switches are simplified models; supply ripple, switch charge injection and leakage are not modelled.
