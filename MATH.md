@@ -1,6 +1,8 @@
 # The answer key: fixed points and eigenvalues from the circuit equations
 
-The point of this board is that its fixed points and their eigenvalues can be **worked out by hand** from its equations, then compared with what a method estimates from the recorded signals. Three steps: find the fixed points, linearise around each one, take eigenvalues.
+The circuit is an analog computer: its op-amp integrators simulate a dynamical system in real time, and the board records the result. We solve the circuit's equations for the expected answer (fixed points and eigenvalues), then measure the real board with its calibration switches and compare the expected answer with the calibrated one. Methods that estimate stability from the recorded signal are then scored against that calibrated answer.
+
+Solving the equations takes three steps: find the fixed points, linearise around each one, take eigenvalues.
 
 ## 1. The equations
 
