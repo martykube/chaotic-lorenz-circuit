@@ -59,6 +59,22 @@ What it means: each of $C_\pm$ is a **saddle focus**. One direction decays fast;
 | $O$ | $(0, 0, 0)$ | 11.840, −22.840, −2.679 | 336, −648, −76 |
 | $C_\pm$ | $(\pm 8.511, \pm 8.511, 27.041)$ | −13.865, 0.0932 ± 10.222 i | −393, 2.64 ± 290 i |
 
-## 5. From ideal to real
+## 5. Nominal, then calibrated, then compare
 
-The multipliers and resistors are not exact: gain errors and offsets add small constant and cross terms to each equation, so the real board's equations are Lorenz plus small corrections. The hold-and-release calibration measures each equation directly (`bench/fit_cal.py` fits $\dot x$ on $1, x, y$; $\dot y$ on $1, x, y, z, xz$; $\dot z$ on $1, x, y, z, xy$). With the offsets, step 2 no longer has a closed form, so it is a small numerical root-find; steps 3 and 4 are the same. Simulated over 24 boards, that gives every eigenvalue within 0.4 % (90th percentile; see `circuit/DESIGN.md`).
+Real parts differ from their ratings, and the multipliers are the weak spot: the AD633 has up to 2 % total error and millivolt offsets. So each board's answer is found in three steps, and checked at each.
+
+1. **Nominal:** the numbers above, from the schematic's part values.
+2. **Tolerance band:** what a board built from parts anywhere within their ratings could give (`circuit/truth_mc.py`). With typical multipliers, the growth rate at $C_\pm$ could be anywhere in about $0.093 \pm 0.032$, a third of its size. With pessimistic multipliers even its sign is unsure. That is why this board has to calibrate.
+3. **Calibrated:** switches at the integrators' inputs freeze two signals at whatever values they hold and release the third; the firmware records how it moves. Repeating that about 120 times per signal measures each equation, offsets and cross terms included (`bench/fit_cal.py` fits $\dot x$ on $1, x, y$; $\dot y$ on $1, x, y, z, xz$; $\dot z$ on $1, x, y, z, xy$). With the offsets, step 2 (fixed points) no longer has a closed form, so it becomes a small numerical root-find; the Jacobian and eigenvalues are found the same way as above.
+4. **Compare:** each calibrated board should land inside the tolerance band. If one does not, something is wrong with that board or with the model, and we find out before using its data. The calibrated value, with its much narrower range, is that board's answer key for the benchmark.
+
+Growth rate Re $\lambda_c$ at $C_\pm$ (the hard one):
+
+| | Re $\lambda_c$ | Other eigenvalues |
+|---|---|---|
+| Nominal (schematic) | 0.0932 | as in the table above |
+| Parts as rated, uncalibrated (95 %) | about ±0.032 | real ±0.9 %, Im ±1.1 % |
+| After calibration (simulated, 24 boards, 90th percentile) | within 0.009 | within 0.4 % |
+| Board 1 to 5, calibrated | *at bring-up* | |
+
+The simulated calibration assumes the ADC's noise and bow; switch charge injection and hold droop are not yet simulated (`circuit/DESIGN.md`). The real boards will say whether 0.009 holds.
