@@ -7,7 +7,11 @@ Solving the equations takes three steps: find the fixed points, linearise around
 ## 1. The equations
 
 ```math
-\dot x = \sigma(y - x), \qquad \dot y = x(\rho - z) - y, \qquad \dot z = xy - \beta z
+\begin{aligned}
+\dot x &= \sigma(y - x) \\
+\dot y &= x(\rho - z) - y \\
+\dot z &= xy - \beta z
+\end{aligned} \tag{1}
 ```
 From the component values (`circuit/design.py`): $`\sigma = 10.000`$, $`\rho = 28.041`$, $`\beta = 2.679`$, and one time unit is $`\tau = 750\ \text{k}\Omega \times 47\ \text{nF} = 35.25`$ ms. The board's voltages are scaled copies: $`X = x/3.054`$, $`YM = -y/4.591`$, $`Z = z/7.515`$ (volts). Scaling the variables does not change the eigenvalues; only the time unit does.
 
@@ -20,44 +24,65 @@ From the component values (`circuit/design.py`): $`\sigma = 10.000`$, $`\rho = 2
 So there are three fixed points:
 
 ```math
-O = (0, 0, 0), \qquad C_\pm = \left(\pm\sqrt{\beta(\rho - 1)},\ \pm\sqrt{\beta(\rho - 1)},\ \rho - 1\right).
+O = (0, 0, 0), \qquad C_\pm = \left(\pm\sqrt{\beta(\rho - 1)},\ \pm\sqrt{\beta(\rho - 1)},\ \rho - 1\right). \tag{2}
 ```
 With the board's values, $`\sqrt{2.679 \times 27.041} = 8.511`$, so $`C_\pm = (\pm 8.511, \pm 8.511, 27.041)`$. On the board that is $`X = \pm 2.787`$ V, $`YM = \mp 1.854`$ V, $`Z = 3.598`$ V.
 
 ## 3. Linearise: the Jacobian
 
-Near a fixed point, small offsets $`\boldsymbol\delta`$ obey $`\dot{\boldsymbol\delta} = J\boldsymbol\delta`$, with $`J`$ the matrix of partial derivatives:
+Near a fixed point, write $`x = x^* + \delta x`$ (and the same for $`y, z`$) and keep only first-order terms. The three equations then stack into one matrix equation for the small offsets:
 
 ```math
-J = \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix}
+\frac{d}{dt}\begin{pmatrix} \delta x \\ \delta y \\ \delta z \end{pmatrix} = J \begin{pmatrix} \delta x \\ \delta y \\ \delta z \end{pmatrix},
+\qquad
+J = \begin{pmatrix} \dfrac{\partial \dot x}{\partial x} & \dfrac{\partial \dot x}{\partial y} & \dfrac{\partial \dot x}{\partial z} \\[8pt] \dfrac{\partial \dot y}{\partial x} & \dfrac{\partial \dot y}{\partial y} & \dfrac{\partial \dot y}{\partial z} \\[8pt] \dfrac{\partial \dot z}{\partial x} & \dfrac{\partial \dot z}{\partial y} & \dfrac{\partial \dot z}{\partial z} \end{pmatrix}
+= \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix} \tag{3}
 ```
 Unlike the jerk board, $`J`$ depends on where you are: the product terms $`xz`$ and $`xy`$ (the two AD633 multipliers) curve the flow. That curvature is what this board is for.
 
 ## 4. Eigenvalues
 
-Solutions of $`\dot{\boldsymbol\delta} = J\boldsymbol\delta`$ go as $`e^{\lambda t}`$, where $`\det(\lambda I - J) = 0`$.
+> *If I have seen further it is by standing on the shoulders of Giants.*
+> — Isaac Newton, letter to Robert Hooke, 1675/6
 
-**At the origin**, $`J`$ splits into two pieces: $`z`$ on its own ($`\lambda = -\beta`$), and $`x, y`$ together:
+None of this section is new. Newton did not do this analysis himself, but the giants who did came soon after. Lagrange, in *Mécanique analytique* (1788), linearised a mechanical system about its equilibrium (small oscillations of a loaded string, then the planets) and read its stability from the roots of one algebraic equation, long called the "secular equation" and now the characteristic equation. The first stability analysis of a machine was Maxwell's "On Governors" (*Proc. R. Soc.* **16**, 270, 1868), on the steam-engine governor. His rule is the one used here: the motion is stable when "all the possible roots, and all the possible parts of the impossible roots" are negative, that is, the real roots and the real parts of the complex ones. Routh (1877) and Hurwitz (1895) found tests that need no root-solving. Lyapunov (1892) proved that the linearised equations decide the stability of the full nonlinear ones whenever no eigenvalue lies on the imaginary axis.
+
+Try a solution $`\boldsymbol\delta = \mathbf v\, e^{\lambda t}`$. Then $`(\lambda I - J)\,\mathbf v = 0`$, which has a solution $`\mathbf v \neq 0`$ only if $`\det(\lambda I - J) = 0`$.
+
+**At the origin**, put $`x = y = z = 0`$ in $`J`$:
 
 ```math
-\det\begin{pmatrix} \lambda + \sigma & -\sigma \\ -\rho & \lambda + 1 \end{pmatrix} = \lambda^2 + (\sigma + 1)\lambda - \sigma(\rho - 1) = 0 \ \Rightarrow\ \lambda = \frac{-(\sigma+1) \pm \sqrt{(\sigma+1)^2 + 4\sigma(\rho-1)}}{2}.
+\det(\lambda I - J) = \begin{vmatrix} \lambda + \sigma & -\sigma & 0 \\ -\rho & \lambda + 1 & 0 \\ 0 & 0 & \lambda + \beta \end{vmatrix} = (\lambda + \beta)\begin{vmatrix} \lambda + \sigma & -\sigma \\ -\rho & \lambda + 1 \end{vmatrix} = 0 \tag{4}
+```
+The $`z`$ row and column stand alone, giving $`\lambda = -\beta`$; the $`x, y`$ block gives the rest:
+
+```math
+\begin{vmatrix} \lambda + \sigma & -\sigma \\ -\rho & \lambda + 1 \end{vmatrix} = \lambda^2 + (\sigma + 1)\lambda - \sigma(\rho - 1) = 0 \ \Rightarrow\ \lambda = \frac{-(\sigma+1) \pm \sqrt{(\sigma+1)^2 + 4\sigma(\rho-1)}}{2}. \tag{5}
 ```
 Board values: $`\lambda = (-11 \pm 34.679)/2 = 11.840`$ and $`-22.840`$, plus $`-2.679`$. A saddle: one direction out, two in.
 
 **At $`C_\pm`$**, use $`\rho - z^* = 1`$ and $`x^* = y^* = c`$ with $`c^2 = \beta(\rho - 1)`$:
 
 ```math
-\det\begin{pmatrix} \lambda + \sigma & -\sigma & 0 \\ -1 & \lambda + 1 & c \\ -c & -c & \lambda + \beta \end{pmatrix} = (\lambda+\sigma)\left[(\lambda+1)(\lambda+\beta) + c^2\right] + \sigma\left[c^2 - (\lambda + \beta)\right].
+\det(\lambda I - J) = \det\left[\, \lambda \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} - \begin{pmatrix} -\sigma & \sigma & 0 \\ 1 & -1 & -c \\ c & c & -\beta \end{pmatrix} \right] = \begin{vmatrix} \lambda + \sigma & -\sigma & 0 \\ -1 & \lambda + 1 & c \\ -c & -c & \lambda + \beta \end{vmatrix} \tag{6}
 ```
-Multiplying out and using $`c^2 = \beta(\rho-1)`$, the $`\sigma\beta`$ terms cancel and it collapses to
+Expand along the first row (each entry times the 2×2 determinant left when its row and column are crossed out, with signs $`+,-,+`$):
 
 ```math
-\lambda^3 + (\sigma + \beta + 1)\lambda^2 + \beta(\sigma + \rho)\lambda + 2\sigma\beta(\rho - 1) = 0 .
+\begin{aligned}
+&= (\lambda + \sigma)\begin{vmatrix} \lambda + 1 & c \\ -c & \lambda + \beta \end{vmatrix} - (-\sigma)\begin{vmatrix} -1 & c \\ -c & \lambda + \beta \end{vmatrix} + 0 \\[6pt]
+&= (\lambda+\sigma)\left[(\lambda+1)(\lambda+\beta) + c^2\right] + \sigma\left[c^2 - (\lambda + \beta)\right]
+\end{aligned} \tag{7}
+```
+Multiplying out and using $`c^2 = \beta(\rho-1)`$, the $`\sigma\beta`$ terms cancel and setting it to zero gives the **characteristic equation**
+
+```math
+\lambda^3 + (\sigma + \beta + 1)\lambda^2 + \beta(\sigma + \rho)\lambda + 2\sigma\beta(\rho - 1) = 0 . \tag{8}
 ```
 Board values: $`\lambda^3 + 13.679\lambda^2 + 101.91\lambda + 1448.86 = 0`$, with roots
 
 ```math
-\lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.222\,i \quad (\text{per time unit}).
+\lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.222\,i \quad (\text{per time unit}). \tag{9}
 ```
 Check: the roots add to $`-13.679`$: $`-13.865 + 2(0.0932) = -13.679`$. ✓
 
