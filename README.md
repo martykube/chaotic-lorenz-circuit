@@ -1,5 +1,7 @@
 # Chaotic Lorenz Circuit
 
+<img src="circuit/art/badge.png" align="right" width="150" alt="The Chaotic Lorenz badge from the back of the board">
+
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data. Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
     x' = 10 (y - x)     y' = x (28 - z) - y     z' = x y - (8/3) z        (one time unit = 35 ms, nominal)

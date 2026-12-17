@@ -1,5 +1,7 @@
 # The answer key: fixed points and eigenvalues from the circuit equations
 
+<img src="circuit/art/badge.png" align="right" width="150" alt="The Chaotic Lorenz badge from the back of the board">
+
 The circuit is an analog computer: its op-amp integrators simulate a dynamical system in real time, and the board records the result. We solve the circuit's equations for the expected answer (fixed points and eigenvalues), then measure the real board with its calibration switches and compare the expected answer with the calibrated one. Methods that estimate stability from the recorded signal are then scored against that calibrated answer.
 
 Solving the equations takes three steps: find the fixed points, linearise around each one, take eigenvalues.
