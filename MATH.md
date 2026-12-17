@@ -8,7 +8,11 @@ Solving the equations takes three steps: find the fixed points, linearise around
 
 ## 0. From the circuit to the equations
 
-Both boards are built from one textbook block, the **inverting op-amp integrator**: an op-amp with a capacitor $`C`$ from its output back to its inverting input (the *summing node*), and each input voltage $`V_i`$ fed to that node through its own resistor $`R_i`$. The op-amp drives its output so that the summing node sits at 0 V (a *virtual ground*). Each input then pushes a current $`V_i/R_i`$ into the node. Nothing flows into the op-amp itself, so all of that current must go through the capacitor, and a capacitor's current is $`C\, dV/dt`$. With the output on the far side of the capacitor:
+Both boards are built from one textbook block, the **inverting op-amp integrator**: an op-amp with a capacitor $`C`$ from its output back to its inverting input (the *summing node*), and each input voltage $`V_i`$ fed to that node through its own resistor $`R_i`$. The op-amp drives its output so that the summing node sits at 0 V (a *virtual ground*). Each input then pushes a current $`V_i/R_i`$ into the node. Nothing flows into the op-amp itself, so all of that current must go through the capacitor, and a capacitor's current is $`C\, dV/dt`$. 
+
+<p align="center"><img src="circuit/doc/integrator.svg" width="560" alt="Inverting summing integrator: inputs v1 to vn through R1 to Rn into the minus input of the op-amp, capacitor C from the output back to that input, plus input grounded"></p>
+
+With the output on the far side of the capacitor:
 
 ```math
 C\,\frac{dV_{\text{out}}}{dt} = -\sum_i \frac{V_i}{R_i} \qquad\qquad (1)
