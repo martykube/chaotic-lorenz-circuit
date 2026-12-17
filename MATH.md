@@ -4,6 +4,34 @@ The circuit is an analog computer: its op-amp integrators simulate a dynamical s
 
 Solving the equations takes three steps: find the fixed points, linearise around each one, take eigenvalues.
 
+## 0. From the circuit to the equations
+
+Both boards are built from one textbook block, the **inverting op-amp integrator**: an op-amp with a capacitor $`C`$ from its output back to its inverting input (the *summing node*), and each input voltage $`V_i`$ fed to that node through its own resistor $`R_i`$. The op-amp drives its output so that the summing node sits at 0 V (a *virtual ground*). Each input then pushes a current $`V_i/R_i`$ into the node. Nothing flows into the op-amp itself, so all of that current must go through the capacitor, and a capacitor's current is $`C\, dV/dt`$. With the output on the far side of the capacitor:
+
+```math
+C\,\frac{dV_{\text{out}}}{dt} = -\sum_i \frac{V_i}{R_i} \qquad\qquad (1)
+```
+That is the whole trick: **each integrator output is a state variable, and its rate of change is a weighted sum of the voltages wired into it**, with weight $`1/R_i`$ and a minus sign. Choosing the resistors chooses the equation.
+
+The Lorenz system also needs products ($`xz`$ and $`xy`$). Those come from two **AD633 analog multipliers**, whose output is $`W = (X_1 - X_2)(Y_1 - Y_2)/10\ \text{V}`$. Part numbers below are from the schematic ([`circuit/kicad/lorenz.kicad_sch`](circuit/kicad/lorenz.kicad_sch)); the three integrator capacitors C1 to C3 are 47 nF C0G (1 %) and the resistors are 0.1 %.
+
+| Block | Parts | Inputs (through) | Gives |
+|---|---|---|---|
+| U3, multiplier | AD633 | $`X_1`$ = ground, $`X_2`$ = X, $`Y_1`$ = Z | $`W_1 = -XZ/10`$ |
+| U4, multiplier | AD633 | $`X_1`$ = X, $`Y_1`$ = YM | $`W_2 = X\cdot YM/10`$ |
+| U1A, integrator → X | C1 | X (R1 75k), YM (R2 49.9k) | $`C\dot X = -X/R_1 - YM/R_2`$ |
+| U1B, integrator → YM | C2 | X (R3 40.2k), YM (R4 750k), $`W_1`$ (R5 15k) | $`C\dot{YM} = -X/R_3 - YM/R_4 - W_1/R_5`$ |
+| U1C, integrator → Z | C3 | Z (R6 280k), $`W_2`$ (R7 40.2k) | $`C\dot Z = -Z/R_6 - W_2/R_7`$ |
+
+Each integrator's input resistors meet at one pole of the 74HC4053 switch U6 (nodes S1, S2, S3): RUN connects them to the summing node, HOLD to ground. That is the hold-and-release calibration: hold two integrators, release the third, and record how it moves.
+
+The board's voltages are scaled copies of the Lorenz variables, chosen to keep every signal inside the ±12 V supply: $`X = x/S_X`$, $`YM = -y/S_Y`$, $`Z = z/S_Z`$. Substitute them and multiply through by $`\tau = R_4 C = 750\text{k} \times 47\text{n}`$. For the first line, for example:
+
+```math
+\tau\,\dot x = -\frac{R_4}{R_1}\,x + \frac{R_4\,S_X}{R_2\,S_Y}\,y \qquad\qquad (2)
+```
+which is $`\dot x = \sigma(y - x)`$ in units of $`\tau`$ once the two coefficients are equal: $`\sigma = R_4/R_1 = 750\text{k}/75\text{k} = 10`$, and the scale ratio $`S_Y/S_X`$ is chosen to make the second one 10 too. The other two lines work the same way: $`\rho = 28.04`$ comes from R3, $`\beta = R_4/R_6 = 750\text{k}/280\text{k} = 2.679`$, and the scales $`S_X, S_Y, S_Z`$ (3.05, 4.59, 7.52) are set so that the product terms come out with coefficient exactly 1. So the equation's parameters are resistor ratios, the time unit is $`R_4 C_2 = 35.25`$ ms, and the multipliers' small gain and offset errors are what the calibration measures.
+
 ## 1. The equations
 
 ```math
@@ -11,7 +39,7 @@ Solving the equations takes three steps: find the fixed points, linearise around
 \dot x &= \sigma(y - x) \\
 \dot y &= x(\rho - z) - y \\
 \dot z &= xy - \beta z
-\end{aligned} \qquad\qquad (1)
+\end{aligned} \qquad\qquad (3)
 ```
 From the component values (`circuit/design.py`): $`\sigma = 10.000`$, $`\rho = 28.041`$, $`\beta = 2.679`$, and one time unit is $`\tau = 750\ \text{k}\Omega \times 47\ \text{nF} = 35.25`$ ms. The board's voltages are scaled copies: $`X = x/3.054`$, $`YM = -y/4.591`$, $`Z = z/7.515`$ (volts). Scaling the variables does not change the eigenvalues; only the time unit does.
 
@@ -24,7 +52,7 @@ From the component values (`circuit/design.py`): $`\sigma = 10.000`$, $`\rho = 2
 So there are three fixed points:
 
 ```math
-O = (0, 0, 0), \qquad C_\pm = \left(\pm\sqrt{\beta(\rho - 1)},\ \pm\sqrt{\beta(\rho - 1)},\ \rho - 1\right). \qquad\qquad (2)
+O = (0, 0, 0), \qquad C_\pm = \left(\pm\sqrt{\beta(\rho - 1)},\ \pm\sqrt{\beta(\rho - 1)},\ \rho - 1\right). \qquad\qquad (4)
 ```
 With the board's values, $`\sqrt{2.679 \times 27.041} = 8.511`$, so $`C_\pm = (\pm 8.511, \pm 8.511, 27.041)`$. On the board that is $`X = \pm 2.787`$ V, $`YM = \mp 1.854`$ V, $`Z = 3.598`$ V.
 
@@ -36,7 +64,7 @@ Near a fixed point, write $`x = x^* + \delta x`$ (and the same for $`y, z`$) and
 \frac{d}{dt}\begin{pmatrix} \delta x \\ \delta y \\ \delta z \end{pmatrix} = J \begin{pmatrix} \delta x \\ \delta y \\ \delta z \end{pmatrix},
 \qquad
 J = \begin{pmatrix} \dfrac{\partial \dot x}{\partial x} & \dfrac{\partial \dot x}{\partial y} & \dfrac{\partial \dot x}{\partial z} \\[8pt] \dfrac{\partial \dot y}{\partial x} & \dfrac{\partial \dot y}{\partial y} & \dfrac{\partial \dot y}{\partial z} \\[8pt] \dfrac{\partial \dot z}{\partial x} & \dfrac{\partial \dot z}{\partial y} & \dfrac{\partial \dot z}{\partial z} \end{pmatrix}
-= \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix} \qquad\qquad (3)
+= \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix} \qquad\qquad (5)
 ```
 Unlike the jerk board, $`J`$ depends on where you are: the product terms $`xz`$ and $`xy`$ (the two AD633 multipliers) curve the flow. That curvature is what this board is for.
 
@@ -52,19 +80,19 @@ Try a solution $`\boldsymbol\delta = \mathbf v\, e^{\lambda t}`$. Then $`(\lambd
 **At the origin**, put $`x = y = z = 0`$ in $`J`$:
 
 ```math
-\det(\lambda I - J) = \begin{vmatrix} \lambda + \sigma & -\sigma & 0 \\ -\rho & \lambda + 1 & 0 \\ 0 & 0 & \lambda + \beta \end{vmatrix} = (\lambda + \beta)\begin{vmatrix} \lambda + \sigma & -\sigma \\ -\rho & \lambda + 1 \end{vmatrix} = 0 \qquad\qquad (4)
+\det(\lambda I - J) = \begin{vmatrix} \lambda + \sigma & -\sigma & 0 \\ -\rho & \lambda + 1 & 0 \\ 0 & 0 & \lambda + \beta \end{vmatrix} = (\lambda + \beta)\begin{vmatrix} \lambda + \sigma & -\sigma \\ -\rho & \lambda + 1 \end{vmatrix} = 0 \qquad\qquad (6)
 ```
 The $`z`$ row and column stand alone, giving $`\lambda = -\beta`$; the $`x, y`$ block gives the rest:
 
 ```math
-\begin{vmatrix} \lambda + \sigma & -\sigma \\ -\rho & \lambda + 1 \end{vmatrix} = \lambda^2 + (\sigma + 1)\lambda - \sigma(\rho - 1) = 0 \ \Rightarrow\ \lambda = \frac{-(\sigma+1) \pm \sqrt{(\sigma+1)^2 + 4\sigma(\rho-1)}}{2}. \qquad\qquad (5)
+\begin{vmatrix} \lambda + \sigma & -\sigma \\ -\rho & \lambda + 1 \end{vmatrix} = \lambda^2 + (\sigma + 1)\lambda - \sigma(\rho - 1) = 0 \ \Rightarrow\ \lambda = \frac{-(\sigma+1) \pm \sqrt{(\sigma+1)^2 + 4\sigma(\rho-1)}}{2}. \qquad\qquad (7)
 ```
 Board values: $`\lambda = (-11 \pm 34.679)/2 = 11.840`$ and $`-22.840`$, plus $`-2.679`$. A saddle: one direction out, two in.
 
 **At $`C_\pm`$**, use $`\rho - z^* = 1`$ and $`x^* = y^* = c`$ with $`c^2 = \beta(\rho - 1)`$:
 
 ```math
-\det(\lambda I - J) = \det\left[\, \lambda \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} - \begin{pmatrix} -\sigma & \sigma & 0 \\ 1 & -1 & -c \\ c & c & -\beta \end{pmatrix} \right] = \begin{vmatrix} \lambda + \sigma & -\sigma & 0 \\ -1 & \lambda + 1 & c \\ -c & -c & \lambda + \beta \end{vmatrix} \qquad\qquad (6)
+\det(\lambda I - J) = \det\left[\, \lambda \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} - \begin{pmatrix} -\sigma & \sigma & 0 \\ 1 & -1 & -c \\ c & c & -\beta \end{pmatrix} \right] = \begin{vmatrix} \lambda + \sigma & -\sigma & 0 \\ -1 & \lambda + 1 & c \\ -c & -c & \lambda + \beta \end{vmatrix} \qquad\qquad (8)
 ```
 Expand along the first row (each entry times the 2×2 determinant left when its row and column are crossed out, with signs $`+,-,+`$):
 
@@ -72,17 +100,17 @@ Expand along the first row (each entry times the 2×2 determinant left when its 
 \begin{aligned}
 &= (\lambda + \sigma)\begin{vmatrix} \lambda + 1 & c \\ -c & \lambda + \beta \end{vmatrix} - (-\sigma)\begin{vmatrix} -1 & c \\ -c & \lambda + \beta \end{vmatrix} + 0 \\[6pt]
 &= (\lambda+\sigma)\left[(\lambda+1)(\lambda+\beta) + c^2\right] + \sigma\left[c^2 - (\lambda + \beta)\right]
-\end{aligned} \qquad\qquad (7)
+\end{aligned} \qquad\qquad (9)
 ```
 Multiplying out and using $`c^2 = \beta(\rho-1)`$, the $`\sigma\beta`$ terms cancel and setting it to zero gives the **characteristic equation**
 
 ```math
-\lambda^3 + (\sigma + \beta + 1)\lambda^2 + \beta(\sigma + \rho)\lambda + 2\sigma\beta(\rho - 1) = 0 . \qquad\qquad (8)
+\lambda^3 + (\sigma + \beta + 1)\lambda^2 + \beta(\sigma + \rho)\lambda + 2\sigma\beta(\rho - 1) = 0 . \qquad\qquad (10)
 ```
 Board values: $`\lambda^3 + 13.679\lambda^2 + 101.91\lambda + 1448.86 = 0`$, with roots
 
 ```math
-\lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.222\,i \quad (\text{per time unit}). \qquad\qquad (9)
+\lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.222\,i \quad (\text{per time unit}). \qquad\qquad (11)
 ```
 Check: the roots add to $`-13.679`$: $`-13.865 + 2(0.0932) = -13.679`$. ✓
 
