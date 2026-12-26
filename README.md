@@ -1,6 +1,13 @@
 # Chaotic Lorenz Circuit
 
-<img src="circuit/art/badge.png" align="right" width="150" alt="The Chaotic Lorenz badge from the back of the board">
+<p align="center"><img src="circuit/art/badge.png" width="240" alt="The Chaotic Lorenz badge from the back of the board"></p>
+
+<p align="center">
+  <img src="circuit/render/lorenz-angle.png" width="32%" alt="3D render of the assembled board, angled">
+  <img src="circuit/render/lorenz-top.png" width="32%" alt="3D render, top">
+  <img src="circuit/render/lorenz-bottom.png" width="32%" alt="3D render, bottom, with the badge">
+</p>
+<p align="center"><sub>KiCad 3D renders of board v1.0 (<code>circuit/render/</code>). Photos of the real boards to follow.</sub></p>
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data. Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
