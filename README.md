@@ -8,7 +8,7 @@
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
 
-We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles and solved for its fixed points and eigenvalues. On top of that, the board measures its own coefficients. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
+We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for its fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
 
 Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
@@ -40,6 +40,8 @@ Status: 5 assembled boards arrived 2026-12-25; bring-up starts 2026-12-27. Core,
 Everything needed to have this board made, and to run it, is in this repository.
 
 1. **Order:** upload `circuit/kicad/jlcpcb/lorenz-gerbers-JLCPCB.zip` to JLCPCB, choose SMT assembly, and add `lorenz-BOM-JLCPCB.csv` and `lorenz-CPL-JLCPCB.csv` from the same folder. Check part orientation in JLC's preview (`circuit/DESIGN.md` lists what to check).
+
+   **Why JLCPCB:** it is the easy choice because of parts. It builds the board and assembles it from its own LCSC parts stock in one order, and the BOM here already lists LCSC part numbers, so nothing has to be sourced separately. Any PCB fab can make the bare board from the Gerbers, though (4 layers). US shops include [OSH Park](https://oshpark.com) (Oregon, bare boards), [Advanced Circuits](https://www.4pcb.com) (Colorado, fabrication and assembly), [Sierra Circuits](https://www.protoexpress.com) (California, fabrication and assembly) and [MacroFab](https://www.macrofab.com) (Texas, assembly). For assembly elsewhere you need manufacturer part numbers rather than LCSC numbers. Each LCSC number's page on lcsc.com gives the manufacturer part; a cross-referenced BOM is on the to-do list.
 2. **Solder:** JLC places the surface-mount parts only. Hand-solder U5 (the ±15 V supply module), the Pico 2 socket strips and J1 (parts in `circuit/DESIGN.md`). That is all the hand work. Goal for the next revision: none, with an SMT supply module (or JLC through-hole assembly) and the Pico mounted by its castellated edge.
 3. **Flash:** plug in a Raspberry Pi Pico 2 with headers; build and flash `firmware/` (`firmware/README.md`).
 4. **Run:** `python3 bench/live.py` to watch the attractor; `python3 bench/capture.py` to record calibrations and chaotic runs.
