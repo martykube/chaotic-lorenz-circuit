@@ -38,11 +38,12 @@ def libsym(lib, name):
     _cache[key] = (text, pins); return text, pins
 
 parts = []   # dicts: ref, lib, name, unit, x, y, value, fp, lcsc, nets{pin:net}
+SX, SY = 1.45, 1.4   # spread the layout so labels and fields don't collide (positions only; nets unchanged)
 def P(ref, lib, name, x, y, value, fp='', nets=None, unit=1, lcsc='', note=''):
-    g = 2.54; x = round(x/g)*g; y = round(y/g)*g
+    g = 2.54; x = round(x*SX/g)*g; y = round(y*SY/g)*g
     parts.append(dict(ref=ref, lib=lib, name=name, unit=unit, x=x, y=y, value=value, fp=fp, nets=nets or {}, lcsc=lcsc, note=note))
 texts = []
-def T(x, y, s, size=2.0): texts.append((x, y, s, size))
+def T(x, y, s, size=2.0): texts.append((x*SX, y*SY, s, size))
 
 R0603 = 'Resistor_SMD:R_0603_1608Metric'; C0603 = 'Capacitor_SMD:C_0603_1608Metric'
 C0805 = 'Capacitor_SMD:C_0805_2012Metric'; C1206 = 'Capacitor_SMD:C_1206_3216Metric'
@@ -89,7 +90,7 @@ R('R20', 40, 235, '4.7k', '+5V', 'VREF', tol='1%'); P('U7', **LM, x=60, y=245, n
 R('R21', 90, 235, '10k', 'VREF', 'VB'); R('R22', 90, 255, '13k', 'VB', 'GND'); C('C18', 103, 255, '100n', 'VB', 'GND')
 R('R23', 125, 235, '4.7k', '-12V', 'VEE', tol='1%'); P('U8', **LM, x=145, y=245, nets={'1': 'GND', '2': 'VEE'})
 T(180, 215, 'Power: USB 5 V -> TMA 0515D isolated module (14-18 V, varies with load and USB) -> LC -> L78L12 / L79L12 -> +-12 V', 2.0)
-P('FB1', 'Device', 'FerriteBead', 190, 240, '600R@100MHz', 'Inductor_SMD:L_0805_2012Metric', {'1': 'VBUS', '2': '+5V'}, lcsc='C1017'); C('C19', 202, 240, '10u', '+5V', 'GND', C0805)
+P('FB1', 'Device', 'FerriteBead', 190, 240, '600R@100MHz', 'Inductor_SMD:L_0805_2012Metric', {'1': 'VBUS', '2': '+5V'}, lcsc='C1017'); C('C19', 208, 240, '10u', '+5V', 'GND', C0805)
 P('U5', 'lorenz', 'A0515S', 230, 245, 'TMA 0515D', 'lorenz:SIP_A0515S', {'1': '+5V', '2': 'GND', '4': 'VN', '5': 'GND', '6': 'VP'}, lcsc='hand-solder')
 C('C20', 255, 240, '1u', 'VP', 'GND', C0805); C('C21', 265, 240, '1u', 'VN', 'GND', C0805)
 P('L1', 'Device', 'L', 277, 240, '10uH', 'Inductor_SMD:L_0805_2012Metric', {'1': 'VP', '2': 'VPF'}, lcsc='C88182'); P('L2', 'Device', 'L', 287, 240, '10uH', 'Inductor_SMD:L_0805_2012Metric', {'1': 'VN', '2': 'VNF'}, lcsc='C88182')
@@ -120,10 +121,16 @@ for p in parts:
     text, pins = libsym(p['lib'], p['name'])
     sid = U(p['ref'], p['unit'])
     hide = ' (hide yes)'
-    props = [('Reference', p['ref'], 0, -4), ('Value', p['value'], 0, 4), ('Footprint', p['fp'], 0, 0), ('Datasheet', '', 0, 0), ('Description', '', 0, 0)]
-    if p['lcsc']: props.append(('LCSC', p['lcsc'], 0, 0))
-    ps = ' '.join(f'(property "{k}" "{v}" (at {fmt(p["x"]+dx)} {fmt(p["y"]+dy)} 0) (effects (font (size 1.27 1.27)){"" if k in ("Reference","Value") else hide}))' for k, v, dx, dy in props)
     upins = pins.get(p['unit'], []) + pins.get(0, [])
+    # two-pin vertical parts (R, C, L, ferrite): reference and value beside the body, clear of the pin stubs and labels;
+    # small 3-pin parts with a pin hanging below (BAT54S, LM4040): both fields above
+    side = len(upins) == 2 and all(a in (90, 270) for *_, a in upins)
+    below = len(upins) == 3 and any(a == 90 for *_, a in upins)
+    rdx, rdy, vdx, vdy, j = ((2.0, -0.8, 2.0, 1.6, ' (justify left)') if side else
+                             (0, -6.5, 0, -4.2, '') if below else (0, -4, 0, 4, ''))
+    props = [('Reference', p['ref'], rdx, rdy), ('Value', p['value'], vdx, vdy), ('Footprint', p['fp'], 0, 0), ('Datasheet', '', 0, 0), ('Description', '', 0, 0)]
+    if p['lcsc']: props.append(('LCSC', p['lcsc'], 0, 0))
+    ps = ' '.join(f'(property "{k}" "{v}" (at {fmt(p["x"]+dx)} {fmt(p["y"]+dy)} 0) (effects (font (size 1.27 1.27)){j if k in ("Reference","Value") else ""}{"" if k in ("Reference","Value") else hide}))' for k, v, dx, dy in props)
     pinuu = ' '.join(f'(pin "{n}" (uuid "{U(p["ref"], p["unit"], "pin", n)}"))' for n, *_ in upins)
     ref = p['ref']; isflag = ref.startswith('#')
     out.append(f'(symbol (lib_id "{p["lib"]}:{p["name"]}") (at {fmt(p["x"])} {fmt(p["y"])} 0) (unit {p["unit"]}) (exclude_from_sim no) (in_bom {"no" if isflag or ref.startswith("H") else "yes"}) (on_board {"no" if isflag else "yes"}) (dnp no) (uuid "{sid}") {ps} {pinuu} '
