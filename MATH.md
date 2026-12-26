@@ -1,88 +1,118 @@
 # The answer key: fixed points and eigenvalues from the circuit equations
 
-<img src="circuit/art/badge.png" align="right" width="150" alt="The Chaotic Lorenz badge from the back of the board">
+**Why.** Many methods claim to recover the stability of a system's fixed points from a time series: where the equilibria are, and whether small disturbances grow or die away (the eigenvalues). Testing them needs real, noisy data from a system whose answer is known. Simulations have a known answer but no real noise; lab experiments have real noise but no exact answer.
 
-The circuit is an analog computer: its op-amp integrators simulate a dynamical system in real time, and the board records the result. We solve the circuit's equations for the expected answer (fixed points and eigenvalues), then measure the real board with its calibration switches and compare the expected answer with the calibrated one. Methods that estimate stability from the recorded signal are then scored against that calibrated answer.
+**What.** This board gives both. The board is an analog computer that solves Lorenz's 1963 equations [8] in real time: three op-amp integrators and two analog multipliers. The board's signal traces the butterfly, circling two unstable fixed points, both saddle foci, without ever settling. Every part obeys a known law, so the equations and their answer can be written down, and the board measures its own equations to pin that answer to each physical copy. This page is the answer key.
 
-The page follows one path: **circuit → electrical engineering → ODEs → math → prediction → experiment.** The parts obey known laws, those laws give the ODEs, the ODEs give a predicted answer (fixed points and eigenvalues), tolerances and calibration say how sure that prediction is, and the board's recorded data test it.
+**How.** The page goes **circuit → ODEs → prediction → experiment**: the parts' laws give the ODEs, the ODEs give the fixed points and eigenvalues, tolerances and calibration say how sure that prediction is, and the recorded data test it.
 
 ## 1. The circuit
 
-Both boards are built from one textbook block, the **inverting op-amp integrator**: an op-amp with a capacitor $`C`$ from its output back to its inverting input (the *summing node*), and each input voltage $`V_i`$ fed to that node through its own resistor $`R_i`$. The op-amp drives its output so that the summing node sits at 0 V (a *virtual ground*). Each input then pushes a current $`V_i/R_i`$ into the node. Nothing flows into the op-amp itself, so all of that current must go through the capacitor, and a capacitor's current is $`C\, dV/dt`$. 
+<p align="center"><img src="circuit/doc/math/lorenz-circuit.svg" width="100%" alt="Simplified schematic of the Lorenz board: three inverting integrators U1A, U1B, U1C and two AD633 multipliers U3 and U4, with labelled nets"></p>
 
-<p align="center"><img src="circuit/doc/integrator.svg" width="560" alt="Inverting summing integrator: inputs v1 to vn through R1 to Rn into the minus input of the op-amp, capacitor C from the output back to that input, plus input grounded"></p>
+*Simplified, checked against the KiCad netlist; the hold-and-release switches, ADC buffers and power left out. The exact circuit is the full schematic (source [`circuit/kicad/lorenz.kicad_sch`](circuit/kicad/lorenz.kicad_sch), PDF in the [board-v1.0 release](https://github.com/martykube/chaotic-lorenz-circuit/releases/tag/board-v1.0)).*
 
-With the output on the far side of the capacitor:
+The method is the textbook one [7]: element laws, then Kirchhoff's current law (KCL) at each node. The laws: $`v = iR`$, $`i = C\,dv/dt`$, and an ideal op-amp holds its − input at the + input's voltage (here 0 V, a *virtual ground*) while drawing no current.
+
+**Integrator.** The input currents $`V_i/R_i`$ can only flow into the capacitor:
+
+<p align="center"><img src="circuit/doc/integrator.svg" width="480" alt="Inverting summing integrator: inputs v1 to vn through R1 to Rn into the minus input of the op-amp, capacitor C from the output back to that input, plus input grounded"></p>
 
 ```math
-C\,\frac{dV_{\text{out}}}{dt} = -\sum_i \frac{V_i}{R_i} \qquad\qquad (1)
+C\,\frac{dV_{\text{out}}}{dt} = -\sum_i \frac{V_i}{R_i} . \qquad\qquad (1)
 ```
-That is the whole trick: **each integrator output is a state variable, and its rate of change is a weighted sum of the voltages wired into it**, with weight $`1/R_i`$ and a minus sign. Choosing the resistors chooses the equation.
+Each output is a state variable; choosing the resistors chooses the equation.
 
-The Lorenz system also needs products ($`xz`$ and $`xy`$). Those come from two **AD633 analog multipliers**, whose output is $`W = (X_1 - X_2)(Y_1 - Y_2)/10\ \text{V}`$. Part numbers below are from the schematic ([`circuit/kicad/lorenz.kicad_sch`](circuit/kicad/lorenz.kicad_sch)); the three integrator capacitors C1 to C3 are 47 nF C0G (1 %) and the resistors are 0.1 %.
+**Multiplier** (AD633). The Lorenz equations need two products, $`xz`$ and $`xy`$. The AD633's law is $`W = (X_1 - X_2)(Y_1 - Y_2)/10\ \text{V} + Z`$. With the unused inputs grounded, U3 gives $`W_1 = -XZ/10`$ and U4 gives $`W_2 = X \cdot YM/10`$.
 
-| Block | Parts | Inputs (through) | Gives |
-|---|---|---|---|
-| U3, multiplier | AD633 | $`X_1`$ = ground, $`X_2`$ = X, $`Y_1`$ = Z | $`W_1 = -XZ/10`$ |
-| U4, multiplier | AD633 | $`X_1`$ = X, $`Y_1`$ = YM | $`W_2 = X\cdot YM/10`$ |
-| U1A, integrator → X | C1 | X (R1 75k), YM (R2 49.9k) | $`C\dot X = -X/R_1 - YM/R_2`$ |
-| U1B, integrator → YM | C2 | X (R3 40.2k), YM (R4 750k), $`W_1`$ (R5 15k) | $`C\dot{YM} = -X/R_3 - YM/R_4 - W_1/R_5`$ |
-| U1C, integrator → Z | C3 | Z (R6 280k), $`W_2`$ (R7 40.2k) | $`C\dot Z = -Z/R_6 - W_2/R_7`$ |
+<p align="center"><img src="circuit/doc/math/multiplier.svg" width="420" alt="AD633 multiplier: inputs X1, X2, Y1, Y2, output W = (X1 − X2)(Y1 − Y2)/10 V + Z, Z grounded"></p>
 
-Each integrator's input resistors meet at one pole of the 74HC4053 switch U6 (nodes S1, S2, S3): RUN connects them to the summing node, HOLD to ground. That is the hold-and-release calibration: hold two integrators, release the third, and record how it moves.
-
-The board's voltages are scaled copies of the Lorenz variables, chosen to keep every signal inside the ±12 V supply: $`X = x/S_X`$, $`YM = -y/S_Y`$, $`Z = z/S_Z`$. Substitute them and multiply through by $`\tau = R_4 C = 750\text{k} \times 47\text{n}`$. For the first line, for example:
+**KCL at the three integrators**, with C1 = C2 = C3 = $`C`$ = 47 nF:
 
 ```math
-\tau\,\dot x = -\frac{R_4}{R_1}\,x + \frac{R_4\,S_X}{R_2\,S_Y}\,y \qquad\qquad (2)
+\begin{aligned}
+C\,\dot X &= -\left( \frac{X}{R_1} + \frac{YM}{R_2} \right) && \text{(U1A)} \\
+C\,\dot{YM} &= -\left( \frac{X}{R_3} + \frac{YM}{R_4} + \frac{W_1}{R_5} \right) && \text{(U1B)} \\
+C\,\dot Z &= -\left( \frac{Z}{R_6} + \frac{W_2}{R_7} \right) && \text{(U1C)}
+\end{aligned} \qquad\qquad (2)
 ```
-which is $`\dot x = \sigma(y - x)`$ in units of $`\tau`$ once the two coefficients are equal: $`\sigma = R_4/R_1 = 750\text{k}/75\text{k} = 10`$, and the scale ratio $`S_Y/S_X`$ is chosen to make the second one 10 too. The other two lines work the same way: $`\rho = 28.04`$ comes from R3, $`\beta = R_4/R_6 = 750\text{k}/280\text{k} = 2.679`$, and the scales $`S_X, S_Y, S_Z`$ (3.05, 4.59, 7.52) are set so that the product terms come out with coefficient exactly 1. So the equation's parameters are resistor ratios, the time unit is $`R_4 C_2 = 35.25`$ ms, and the multipliers' small gain and offset errors are what the calibration measures.
 
-## 2. From the circuit to the ODEs
+**Rescaling to the Lorenz equations.** The Lorenz variables swing too far for a ±12 V board ($`z`$ reaches about 48), so the board carries scaled copies:
 
 ```math
-\dot x = \sigma(y - x), \qquad \dot y = x(\rho - z) - y, \qquad \dot z = xy - \beta z \qquad\qquad (3)
+X = x/S_X, \qquad YM = -y/S_Y, \qquad Z = z/S_Z, \qquad (S_X, S_Y, S_Z) = (3.054,\ 4.591,\ 7.515) .
 ```
-From the component values (`circuit/design.py`): $`\sigma = 10.000`$, $`\rho = 28.041`$, $`\beta = 2.679`$, with time in units of $`\tau = 35.25`$ ms. The board's voltages are scaled copies, $`X = x/3.054`$, $`YM = -y/4.591`$, $`Z = z/7.515`$; scaling changes no eigenvalue, only the time unit does.
-
-**Fixed points.** Setting every rate to zero gives $`y = x`$, $`x^2 = \beta z`$ and $`x(\rho - 1 - z) = 0`$, so three points:
+Substitute these and the multiplier laws into (2), multiply by $`R_4`$, and count time in units of $`\tau = R_4 C = 750\ \text{k}\Omega \times 47\ \text{nF} = 35.25`$ ms:
 
 ```math
-O = (0, 0, 0), \qquad C_\pm = \left(\pm\sqrt{\beta(\rho - 1)},\ \pm\sqrt{\beta(\rho - 1)},\ \rho - 1\right) = (\pm 8.511, \pm 8.511, 27.041). \qquad\qquad (4)
+\begin{aligned}
+\dot x &= -\frac{R_4}{R_1}\, x + \frac{R_4 S_X}{R_2 S_Y}\, y \\
+\dot y &= \frac{R_4 S_Y}{R_3 S_X}\, x - y - \frac{R_4 S_Y}{10 R_5 S_X S_Z}\, xz \\
+\dot z &= -\frac{R_4}{R_6}\, z + \frac{R_4 S_Z}{10 R_7 S_X S_Y}\, xy
+\end{aligned} \qquad\qquad (3)
+```
+Each coefficient is a resistor ratio times a scale ratio, and the values make them the Lorenz parameters:
+
+| Coefficient | Value | Is |
+|---|---|---|
+| $`R_4/R_1 = 750\text{k}/75\text{k}`$ | 10.000 | $`\sigma`$ |
+| $`R_4 S_X / (R_2 S_Y)`$ | 10.0 | $`\sigma`$ again |
+| $`R_4 S_Y / (R_3 S_X)`$ | 28.04 | $`\rho`$ |
+| $`R_4/R_6 = 750\text{k}/280\text{k}`$ | 2.679 | $`\beta`$ |
+| the two product terms | 1.000 | 1 |
+
+The scales were chosen to make the product coefficients exactly 1 and the two $`\sigma`$ terms equal. So the board computes
+
+```math
+\dot x = \sigma(y - x), \qquad \dot y = x(\rho - z) - y, \qquad \dot z = xy - \beta z \qquad\qquad (4)
+```
+with $`\sigma = 10.000`$, $`\rho = 28.041`$, $`\beta = 2.679`$ (`circuit/design.py`). Read line by line, this is the circuit:
+- $`\dot x = \sigma(y - x)`$: U1A sums $`X`$ through R1 and $`YM`$ through R2.
+- $`\dot y = x(\rho - z) - y`$: U1B sums $`X`$ through R3 ($`\rho x`$), its own output through R4 ($`-y`$), and the product $`xz`$ from U3 through R5.
+- $`\dot z = xy - \beta z`$: U1C sums its own output through R6 ($`-\beta z`$) and the product $`xy`$ from U4 through R7.
+
+These are Lorenz's equations, with time in units of $`\tau`$. Scaling the variables changes no eigenvalue; only the time unit does. The real board differs by part tolerances and, above all, the multipliers' gain and offset errors, which is why the board measures its own equations (section 4).
+
+## 2. Solving the ODEs
+
+Everything from here works on (4) alone; the circuit has done its job.
+
+**Fixed points.** All rates zero gives $`y = x`$, $`x^2 = \beta z`$ and $`x(\rho - 1 - z) = 0`$, so three points:
+
+```math
+O = (0, 0, 0), \qquad C_\pm = \left(\pm\sqrt{\beta(\rho - 1)},\ \pm\sqrt{\beta(\rho - 1)},\ \rho - 1\right) = (\pm 8.511, \pm 8.511, 27.041). \qquad\qquad (5)
 ```
 On the board, $`C_\pm`$ sits at $`X = \pm 2.787`$ V, $`YM = \mp 1.854`$ V, $`Z = 3.598`$ V.
 
-**Linearised.** Near a fixed point the offsets obey $`\dot{\boldsymbol\delta} = J\boldsymbol\delta`$, with the Jacobian
+**Linearised.** Near a fixed point, small offsets obey $`\dot{\boldsymbol\delta} = J\boldsymbol\delta`$ with
 
 ```math
-J = \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix} . \qquad\qquad (5)
+J = \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix} . \qquad\qquad (6)
 ```
-Unlike the jerk board, $`J`$ depends on where you are: the products $`xz`$ and $`xy`$ from the two AD633 multipliers curve the flow. That curvature is what this board is for.
+Unlike the jerk board, $`J`$ depends on where you are: the multipliers' products curve the flow. That curvature is what this board is for.
 
 ## 3. The prediction: fixed points and eigenvalues
 
 > *If I have seen further it is by standing on the shoulders of Giants.*
-> — Isaac Newton, letter to Robert Hooke, 1675/6 [1]
+> — Sir Isaac Newton, letter to Robert Hooke, 1675/6 [1]
 
-None of this section is new. Newton did not do this analysis himself, but the giants who did came soon after. Lagrange, in *Mécanique analytique* (1788) [2], linearised a mechanical system about its equilibrium (small oscillations of a loaded string, then the planets) and read its stability from the roots of one algebraic equation, long called the "secular equation" and now the characteristic equation. The first stability analysis of a machine was Maxwell's "On Governors" (*Proc. R. Soc.* **16**, 270, 1868) [3], on the steam-engine governor. His rule is the one used here: the motion is stable when "all the possible roots, and all the possible parts of the impossible roots" are negative, that is, the real roots and the real parts of the complex ones. Routh (1877) [4] and Hurwitz (1895) [5] found tests that need no root-solving. Lyapunov (1892) [6] proved that the linearised equations decide the stability of the full nonlinear ones whenever no eigenvalue lies on the imaginary axis.
+None of this is new. Lagrange (1788) [2] read the stability of an equilibrium from the roots of one algebraic equation, now the characteristic equation. Maxwell (1868) [3] applied it to a machine, the steam-engine governor: stable when the real parts of all roots are negative. Routh (1877) [4] and Hurwitz (1895) [5] found tests without root-solving, and Lyapunov (1892) [6] proved that the linearised equations decide the nonlinear ones unless an eigenvalue sits on the imaginary axis.
 
-Try $`\boldsymbol\delta = \mathbf v\, e^{\lambda t}`$: then $`J\mathbf v = \lambda \mathbf v`$, which needs $`\det(\lambda I - J) = 0`$.
+Try $`\boldsymbol\delta = \mathbf v\, e^{\lambda t}`$; a solution needs $`\det(\lambda I - J) = 0`$.
 
-**At the origin** the $`z`$ direction separates, giving $`\lambda = -\beta`$, and the $`x, y`$ block gives $`\lambda^2 + (\sigma + 1)\lambda - \sigma(\rho - 1) = 0`$. Board values: $`11.840`$, $`-22.840`$ and $`-2.679`$, a saddle with one direction out and two in.
+**At the origin** the $`z`$ direction separates ($`\lambda = -\beta`$) and the $`x, y`$ block gives $`\lambda^2 + (\sigma + 1)\lambda - \sigma(\rho - 1) = 0`$: eigenvalues 11.840, −22.840 and −2.679, a saddle.
 
-**At $`C_\pm`$**, expanding the determinant and with $`x^* = y^* = c`$ and $`c^2 = \beta(\rho-1)`$ gives the **characteristic equation**
-
-```math
-\lambda^3 + (\sigma + \beta + 1)\lambda^2 + \beta(\sigma + \rho)\lambda + 2\sigma\beta(\rho - 1) = 0 , \qquad\qquad (6)
-```
-which with the board's values has roots
+**At $`C_\pm`$**, with $`x^* = y^* = c`$ and $`c^2 = \beta(\rho - 1)`$, the **characteristic equation** is
 
 ```math
-\lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.222\,i \quad (\text{per time unit}). \qquad\qquad (7)
+\lambda^3 + (\sigma + \beta + 1)\lambda^2 + \beta(\sigma + \rho)\lambda + 2\sigma\beta(\rho - 1) = 0 , \qquad\qquad (7)
 ```
-Check: the roots add to $`-(\sigma + \beta + 1) = -13.679`$. ✓
+with roots
 
-What it means: each of $`C_\pm`$ is a **saddle focus**. One direction decays fast; in the other two the offset spirals out slowly, growing only $`e^{2\pi \cdot 0.0932/10.222} = 1.059\times`$ per turn. That small growth rate (0.0932, against a rotation of 10.2) is the number that is hardest to estimate from data and the one the benchmark cares most about. In real time, divide by $`\tau`$: growth $`2.64\ \text{s}^{-1}`$, rotation $`10.222/(2\pi \cdot 35.25\ \text{ms}) = 46.2`$ Hz, decay $`-393\ \text{s}^{-1}`$.
+```math
+\lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.222\,i \quad (\text{per time unit}). \qquad\qquad (8)
+```
+A **saddle focus**: fast decay along one direction, a slow outward spiral in the other two, growing only $`1.059\times`$ per turn. In real time: growth 2.64 s⁻¹, rotation 46.2 Hz, decay −393 s⁻¹. (Check: the roots sum to $`-(\sigma + \beta + 1)`$. ✓)
 
 | Point | Location ($`x, y, z`$) | Eigenvalues (per time unit) | Per second |
 |---|---|---|---|
@@ -91,12 +121,12 @@ What it means: each of $`C_\pm`$ is a **saddle focus**. One direction decays fas
 
 ## 4. How sure: tolerances and calibration
 
-Real parts differ from their ratings, and the multipliers are the weak spot: the AD633 has up to 2 % total error and millivolt offsets. So each board's answer is found in three steps, and checked at each.
+The multipliers are the weak spot: the AD633 has up to 2 % total error and millivolt offsets. So each board's answer comes in steps:
 
-1. **Nominal:** the numbers above, from the schematic's part values.
-2. **Tolerance band:** what a board built from parts anywhere within their ratings could give (`circuit/truth_mc.py`). With typical multipliers, the growth rate at $`C_\pm`$ could be anywhere in about $`0.093 \pm 0.032`$, a third of its size. With pessimistic multipliers even its sign is unsure. That is why this board has to calibrate.
-3. **Calibrated:** switches at the integrators' inputs freeze two signals at whatever values they hold and release the third; the firmware records how it moves. Repeating that about 120 times per signal measures each equation, offsets and cross terms included (`bench/fit_cal.py` fits $`\dot x`$ on $`1, x, y`$; $`\dot y`$ on $`1, x, y, z, xz`$; $`\dot z`$ on $`1, x, y, z, xy`$). With the offsets, the fixed points no longer have a closed form, so it becomes a small numerical root-find; the Jacobian and eigenvalues are found the same way as above.
-4. **Compare:** each calibrated board should land inside the tolerance band. If one does not, something is wrong with that board or with the model, and we find out before using its data. The calibrated value, with its much narrower range, is that board's answer key for the benchmark.
+1. **Nominal:** the numbers above.
+2. **Tolerance band:** simulated boards with random parts (`circuit/truth_mc.py`). With typical multipliers the growth rate could be anywhere in about $`0.093 \pm 0.032`$, a third of its size. That is why this board calibrates.
+3. **Calibrated:** switches freeze two signals and release the third, and the firmware records how it moves. About 120 repeats per signal measure each equation, offsets and cross terms included (`bench/fit_cal.py`). The fixed points then come from a small numerical root-find, and the eigenvalues as above.
+4. **Compare:** each calibrated board should land inside the band. If not, something is wrong, and we find out before using its data.
 
 Growth rate Re $`\lambda_c`$ at $`C_\pm`$ (the hard one):
 
@@ -105,9 +135,8 @@ Growth rate Re $`\lambda_c`$ at $`C_\pm`$ (the hard one):
 | Nominal (schematic) | 0.0932 | as in the table above |
 | Parts as rated, uncalibrated (95 %) | about ±0.032 | real ±0.9 %, Im ±1.1 % |
 | After calibration (simulated, 24 boards, 90th percentile) | within 0.009 | within 0.4 % |
-| Board 1 to 5, calibrated | *at bring-up* | |
 
-The simulated calibration assumes the ADC's noise and bow; switch charge injection and hold droop are not yet simulated (`circuit/DESIGN.md`). The real boards will say whether 0.009 holds.
+The simulated calibration includes the ADC's noise and bow; switch charge injection and hold droop are not yet in it (`circuit/DESIGN.md`).
 
 ## 5. The experiment: testing the prediction with data
 
@@ -121,7 +150,7 @@ The methods and the scoring live in the companion repo, [stability-from-data](ht
 
 ## References
 
-The history in §3, with the original sources.
+Sources for the history in §3, the circuit method in §1 and the equations.
 
 1. I. Newton, letter to R. Hooke, 5 February 1675/6. In *The Correspondence of Isaac Newton*, vol. 1, ed. H. W. Turnbull (Cambridge University Press, 1959), p. 416.
 2. J.-L. Lagrange, *Méchanique analitique* (Paris: Veuve Desaint, 1788). Later editions: *Mécanique analytique*.
@@ -129,17 +158,20 @@ The history in §3, with the original sources.
 4. E. J. Routh, *A Treatise on the Stability of a Given State of Motion* (Adams Prize essay; London: Macmillan, 1877).
 5. A. Hurwitz, "Ueber die Bedingungen, unter welchen eine Gleichung nur Wurzeln mit negativen reellen Theilen besitzt," *Mathematische Annalen* **46**, 273–284 (1895). [doi:10.1007/BF01446812](https://doi.org/10.1007/BF01446812)
 6. A. M. Lyapunov, *The General Problem of the Stability of Motion* (Kharkov Mathematical Society, 1892; in Russian). English translation by A. T. Fuller, *International Journal of Control* **55**(3) (1992). [doi:10.1080/00207179208934253](https://doi.org/10.1080/00207179208934253)
+7. A. Agarwal and J. H. Lang, *Foundations of Analog and Digital Electronic Circuits* (Morgan Kaufmann, 2005). The textbook of MIT 6.002.
+8. E. N. Lorenz, "Deterministic nonperiodic flow," *Journal of the Atmospheric Sciences* **20**, 130–141 (1963). [doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2](https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2)
 
 ### The giants
 
 <table><tr>
-<td align="center" valign="top"><img src="circuit/doc/math/giants/newton.jpg" width="110" alt="Isaac Newton"><br><sub>Isaac Newton<br>1643–1727</sub></td>
+<td align="center" valign="top"><img src="circuit/doc/math/giants/newton.jpg" width="110" alt="Isaac Newton"><br><sub>Sir Isaac Newton<br>1643–1727</sub></td>
 <td align="center" valign="top"><img src="circuit/doc/math/giants/lagrange.jpg" width="110" alt="Joseph-Louis Lagrange"><br><sub>Joseph-Louis Lagrange<br>1736–1813</sub></td>
 <td align="center" valign="top"><img src="circuit/doc/math/giants/maxwell.jpg" width="110" alt="James Clerk Maxwell"><br><sub>James Clerk Maxwell<br>1831–1879</sub></td>
 <td align="center" valign="top"><img src="circuit/doc/math/giants/routh.jpg" width="110" alt="Edward Routh"><br><sub>Edward Routh<br>1831–1907</sub></td>
 <td align="center" valign="top"><img src="circuit/doc/math/giants/hurwitz.jpg" width="110" alt="Adolf Hurwitz"><br><sub>Adolf Hurwitz<br>1859–1919</sub></td>
 <td align="center" valign="top"><img src="circuit/doc/math/giants/lyapunov.jpg" width="110" alt="Aleksandr Lyapunov"><br><sub>Aleksandr Lyapunov<br>1857–1918</sub></td>
+<td align="center" valign="top"><img src="circuit/doc/math/giants/agarwal.jpg" width="110" alt="Anant Agarwal"><br><sub>Anant Agarwal<br>with Jeffrey H. Lang<br>circuits textbook, 2005</sub></td>
 <td align="center" valign="top"><img src="circuit/art/badge.png" width="110" alt="The Lorenz butterfly badge"><br><sub>Edward N. Lorenz<br>1917–2008<br><i>who gave us the butterfly</i></sub></td>
 </tr></table>
 
-<sub>Portraits from Wikimedia Commons: [Isaac Newton](https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton,_1689_(brightened).jpg) (public domain); [Joseph-Louis Lagrange](https://commons.wikimedia.org/wiki/File:Lagrange_crop.jpg) (cc0); [James Clerk Maxwell](https://commons.wikimedia.org/wiki/File:James-Clerk-Maxwell-1831-1879.jpg) (public domain); [Edward Routh](https://commons.wikimedia.org/wiki/File:Edward_J_Routh.jpg) (public domain); [Adolf Hurwitz](https://commons.wikimedia.org/wiki/File:Adolf_Hurwitz.jpg) (public domain); [Aleksandr Lyapunov](https://commons.wikimedia.org/wiki/File:Alexander_Ljapunow_jung.jpg) (public domain).</sub>
+<sub>Portraits from Wikimedia Commons: [Isaac Newton](https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton,_1689_(brightened).jpg) (public domain); [Joseph-Louis Lagrange](https://commons.wikimedia.org/wiki/File:Lagrange_crop.jpg) (cc0); [James Clerk Maxwell](https://commons.wikimedia.org/wiki/File:James-Clerk-Maxwell-1831-1879.jpg) (public domain); [Edward Routh](https://commons.wikimedia.org/wiki/File:Edward_J_Routh.jpg) (public domain); [Adolf Hurwitz](https://commons.wikimedia.org/wiki/File:Adolf_Hurwitz.jpg) (public domain); [Aleksandr Lyapunov](https://commons.wikimedia.org/wiki/File:Alexander_Ljapunow_jung.jpg) (public domain); [Anant Agarwal](https://commons.wikimedia.org/wiki/File:Anant_Agarwal_in_2015_New_America_panel.jpg) (New America, CC BY 3.0, cropped).</sub>
