@@ -1,13 +1,8 @@
 # Chaotic Lorenz Circuit
 
-<p align="center"><img src="circuit/art/badge.png" width="240" alt="The Chaotic Lorenz badge from the back of the board"></p>
-
-<p align="center">
-  <img src="circuit/render/lorenz-angle.png" width="32%" alt="3D render of the assembled board, angled">
-  <img src="circuit/render/lorenz-top.png" width="32%" alt="3D render, top">
-  <img src="circuit/render/lorenz-bottom.png" width="32%" alt="3D render, bottom, with the badge">
-</p>
-<p align="center"><sub>KiCad 3D renders of board v1.0 (<code>circuit/render/</code>). Photos of the real boards to follow.</sub></p>
+<p align="center"><img src="circuit/render/lorenz-angle.png" width="85%" alt="3D render of the assembled board"></p>
+<p align="center"><img src="circuit/render/lorenz-top.png" width="60%" alt="3D render, top view"></p>
+<p align="center"><sub>KiCad 3D renders of board v1.0. Photos of the real boards to follow.</sub></p>
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data. Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
@@ -58,6 +53,15 @@ Each repository stands on its own, and together they hold everything needed to r
 | [backprop-1993](https://github.com/martykube/backprop-1993) | The 1993 neural-network modelling of copper electrodissolution, rebuilt with today's tools |
 
 The circuit repositories make a board, record it, and give its true answer with an uncertainty. The estimators that try to recover that answer from the recording, and the scoring, live in stability-from-data.
+
+## The artwork
+
+<p align="center">
+  <img src="circuit/art/badge.png" width="180" alt="The Chaotic Lorenz badge">
+  <img src="circuit/render/lorenz-bottom.png" width="45%" alt="3D render of the back of the board">
+</p>
+
+The back carries the house badge with the simulated Lorenz attractor in exposed copper (gold with an ENIG finish, silver with HASL), a dedication to Dr. Edward N. Lorenz (1917–2008), and the warning NOT TO BE USED FOR WEATHER FORECASTING (or navigation). Art sources and generator: `circuit/art/`.
 
 ## Licences
 - Hardware (everything under `circuit/`): **CERN-OHL-S-2.0**
