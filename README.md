@@ -1,6 +1,6 @@
 # Chaotic Lorenz Circuit
 
-**The Lorenz butterfly on a circuit board.** Op-amps and analog multipliers solve Lorenz's 1963 equations in real time, a Raspberry Pi Pico 2 records the result over USB, and the board measures its own equations, so the answer a good analysis of that recording should find is known. Here is the board:
+**The Lorenz butterfly on a circuit board.** Op-amps and analog multipliers solve Lorenz's 1963 equations in real time, a Raspberry Pi Pico 2 records the result over USB, and the board measures its own equations. So the right answer for any analysis of the recording (where the fixed points are, and how stable) is known in advance. Here is the board:
 
 <p align="center"><img src="circuit/art/badge.png" width="220" alt="The Chaotic Lorenz badge: the Lorenz butterfly"></p>
 
