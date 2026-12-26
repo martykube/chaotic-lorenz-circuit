@@ -5,7 +5,7 @@
 SPDX-License-Identifier: CERN-OHL-S-2.0
 
 The design files in `circuit/` (schematics, PCB layout, fabrication outputs, board artwork, BOM) are licensed under the CERN Open Hardware Licence Version 2 - Strongly Reciprocal.
-⟨TODO before publishing: add the full licence text as LICENSE-CERN-OHL-S-2.0.txt, from https://ohwr.org/cern_ohl_s_v2.txt⟩
+Full text: [LICENSE-CERN-OHL-S-2.0.txt](LICENSE-CERN-OHL-S-2.0.txt), from https://ohwr.org/cern_ohl_s_v2.txt.
 
 ## Software and firmware: MIT
 
