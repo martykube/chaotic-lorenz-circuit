@@ -8,7 +8,7 @@
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
 
-We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles and solved for its fixed points and eigenvalues. On top of that, the board measures its own coefficients. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
+We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for its fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
 
 Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
