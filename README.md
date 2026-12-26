@@ -1,8 +1,16 @@
 # Chaotic Lorenz Circuit
 
-<img src="circuit/art/badge.png" align="right" width="150" alt="The Chaotic Lorenz badge from the back of the board">
+<p align="center"><img src="circuit/art/badge.png" width="220" alt="The Chaotic Lorenz badge: the Lorenz butterfly"></p>
 
-An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data. Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
+<p align="center"><img src="circuit/render/lorenz-angle.png" width="85%" alt="3D render of the assembled board"></p>
+<p align="center"><img src="circuit/render/lorenz-top.png" width="60%" alt="3D render, top view"></p>
+<p align="center"><sub>KiCad 3D renders of board v1.0.</sub></p>
+
+An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
+
+We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles and solved for its fixed points and eigenvalues. On top of that, the board measures its own coefficients. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
+
+Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
     x' = 10 (y - x)     y' = x (28 - z) - y     z' = x y - (8/3) z        (one time unit = 35 ms, nominal)
 
@@ -25,7 +33,40 @@ Three op-amp integrators and two AD633 multipliers. The curved (product) terms a
 | `bench/fit_cal.py` | Calibration runs -> equations, fixed points, eigenvalues |
 | `bench/test_firmware.py` | Tests the firmware code against simulated boards |
 
-Status (2026-12-15): core simulated; schematic drawn and checked in simulation; 5 boards ordered from JLC; firmware and capture tools written and tested against a simulated board. Nothing measured on real hardware yet.
+Status: 5 assembled boards arrived 2026-12-25; bring-up starts 2026-12-27. Core, schematic, firmware and capture tools are checked in simulation and against a simulated board; nothing measured on real hardware yet.
+
+## Build one
+
+Everything needed to have this board made, and to run it, is in this repository.
+
+1. **Order:** upload `circuit/kicad/jlcpcb/lorenz-gerbers-JLCPCB.zip` to JLCPCB, choose SMT assembly, and add `lorenz-BOM-JLCPCB.csv` and `lorenz-CPL-JLCPCB.csv` from the same folder. Check part orientation in JLC's preview (`circuit/DESIGN.md` lists what to check).
+2. **Solder:** JLC places the surface-mount parts only. Hand-solder U5 (the ±15 V supply module), the Pico 2 socket strips and J1 (parts in `circuit/DESIGN.md`). That is all the hand work. Goal for the next revision: none, with an SMT supply module (or JLC through-hole assembly) and the Pico mounted by its castellated edge.
+3. **Flash:** plug in a Raspberry Pi Pico 2 with headers; build and flash `firmware/` (`firmware/README.md`).
+4. **Run:** `python3 bench/live.py` to watch the attractor; `python3 bench/capture.py` to record calibrations and chaotic runs.
+5. **The answer:** `python3 bench/fit_cal.py` turns calibration runs into the board's equations, fixed points and eigenvalues, with uncertainty; [MATH.md](MATH.md) works them out from the equations.
+
+## Part of an open research kit
+
+Each repository stands on its own, and together they hold everything needed to reproduce the stability-from-data results and to go further.
+
+| Repository | What it gives you |
+|---|---|
+| [stability-from-data](https://github.com/martykube/stability-from-data) | The benchmark: test systems with exact answers, estimators (classical, fitted-modern, pretrained zero-shot), scoring and calibration checks, and the paper |
+| [chaotic-jerk-circuit](https://github.com/martykube/chaotic-jerk-circuit) | A chaotic circuit whose saddle focus and eigenvalues follow from its component values |
+| [chaotic-lorenz-circuit](https://github.com/martykube/chaotic-lorenz-circuit) | An analog Lorenz system that measures its own equations |
+| [tisean](https://github.com/martykube/tisean) | TISEAN 3.0.1, the classical nonlinear time-series toolkit, with fixes, modern builds and tests |
+| [tisean-archive](https://github.com/martykube/tisean-archive) | Every TISEAN version since 2007, buildable today, for reproducing published results |
+| [backprop-1993](https://github.com/martykube/backprop-1993) | The 1993 neural-network modelling of copper electrodissolution, rebuilt with today's tools |
+
+The circuit repositories make a board, record it, and give its true answer with an uncertainty. The estimators that try to recover that answer from the recording, and the scoring, live in stability-from-data.
+
+## The artwork
+
+<p align="center">
+  <img src="circuit/render/lorenz-bottom.png" width="60%" alt="3D render of the back of the board">
+</p>
+
+The back carries the house badge with the simulated Lorenz attractor in exposed copper (gold with an ENIG finish, silver with HASL), a dedication to Dr. Edward N. Lorenz (1917–2008), and the warning NOT TO BE USED FOR WEATHER FORECASTING (or navigation). Art sources and generator: `circuit/art/`.
 
 ## Licences
 - Hardware (everything under `circuit/`): **CERN-OHL-S-2.0**
