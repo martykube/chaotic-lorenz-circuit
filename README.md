@@ -1,5 +1,7 @@
 # Chaotic Lorenz Circuit
 
+<p align="center"><img src="circuit/art/badge.png" width="220" alt="The Chaotic Lorenz badge: the Lorenz butterfly"></p>
+
 <p align="center"><img src="circuit/render/lorenz-angle.png" width="85%" alt="3D render of the assembled board"></p>
 <p align="center"><img src="circuit/render/lorenz-top.png" width="60%" alt="3D render, top view"></p>
 <p align="center"><sub>KiCad 3D renders of board v1.0.</sub></p>
@@ -61,8 +63,7 @@ The circuit repositories make a board, record it, and give its true answer with 
 ## The artwork
 
 <p align="center">
-  <img src="circuit/art/badge.png" width="180" alt="The Chaotic Lorenz badge">
-  <img src="circuit/render/lorenz-bottom.png" width="45%" alt="3D render of the back of the board">
+  <img src="circuit/render/lorenz-bottom.png" width="60%" alt="3D render of the back of the board">
 </p>
 
 The back carries the house badge with the simulated Lorenz attractor in exposed copper (gold with an ENIG finish, silver with HASL), a dedication to Dr. Edward N. Lorenz (1917–2008), and the warning NOT TO BE USED FOR WEATHER FORECASTING (or navigation). Art sources and generator: `circuit/art/`.
