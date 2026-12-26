@@ -2,9 +2,13 @@
 
 <p align="center"><img src="circuit/render/lorenz-angle.png" width="85%" alt="3D render of the assembled board"></p>
 <p align="center"><img src="circuit/render/lorenz-top.png" width="60%" alt="3D render, top view"></p>
-<p align="center"><sub>KiCad 3D renders of board v1.0. Photos of the real boards to follow.</sub></p>
+<p align="center"><sub>KiCad 3D renders of board v1.0.</sub></p>
 
-An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data. Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
+An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
+
+We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles and solved for its fixed points and eigenvalues. On top of that, the board measures its own coefficients. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
+
+Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
     x' = 10 (y - x)     y' = x (28 - z) - y     z' = x y - (8/3) z        (one time unit = 35 ms, nominal)
 
