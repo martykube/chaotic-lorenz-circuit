@@ -1,14 +1,15 @@
 # Chaotic Lorenz Circuit
 
+**The Lorenz butterfly on a circuit board.** Op-amps and analog multipliers solve Lorenz's 1963 equations in real time, a Raspberry Pi Pico 2 records the result over USB, and the board measures its own equations, so the answer a good analysis of that recording should find is known. Here is the board:
+
 <p align="center"><img src="circuit/art/badge.png" width="220" alt="The Chaotic Lorenz badge: the Lorenz butterfly"></p>
 
-<p align="center"><img src="circuit/render/lorenz-angle.png" width="85%" alt="3D render of the assembled board"></p>
-<p align="center"><img src="circuit/render/lorenz-top.png" width="60%" alt="3D render, top view"></p>
+<p align="center"><img src="circuit/render/lorenz-angle.png" width="54%" alt="3D render of the assembled board"> <img src="circuit/render/lorenz-top.png" width="40%" alt="3D render, top view"></p>
 <p align="center"><sub>KiCad 3D renders of board v1.0.</sub></p>
 
-An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so its unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
+An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so the board's unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
 
-We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for its fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
+We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for the board's fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
 
 Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
@@ -33,7 +34,7 @@ Three op-amp integrators and two AD633 multipliers. The curved (product) terms a
 | `bench/fit_cal.py` | Calibration runs -> equations, fixed points, eigenvalues |
 | `bench/test_firmware.py` | Tests the firmware code against simulated boards |
 
-Status: 5 assembled boards arrived 2026-12-25; bring-up starts 2026-12-27. Core, schematic, firmware and capture tools are checked in simulation and against a simulated board; nothing measured on real hardware yet.
+Status: board v1.0, fabricated and assembled by JLCPCB.
 
 ## Build one
 
@@ -49,24 +50,21 @@ Everything needed to have this board made, and to run it, is in this repository.
 
 ## Part of a larger project
 
-These repositories are parts of one larger project: testing how well the stability of a system can be estimated from its data. Each is useful on its own. All are work in progress: the boards have just arrived and are not yet brought up, and the paper is a draft.
+These repositories are parts of one larger project: testing how well the stability of a system can be estimated from its data. Each is useful on its own.
 
 **Who might want this:**
 - **Researchers** working on data-driven dynamics (system identification, fixed-point and eigenvalue estimation, pretrained dynamics models) who want real, noisy data with a known answer.
 - **Teachers** of nonlinear dynamics, control or circuits who want a bench demo of chaos where every equation follows from the parts.
 - **Students and hobbyists** who want to build a chaotic circuit and follow it from schematic to eigenvalues.
-- **Anyone reproducing** older nonlinear time-series results with TISEAN.
 
 | Repository | What it gives you |
 |---|---|
 | [stability-from-data](https://github.com/martykube/stability-from-data) | The benchmark: test systems with exact answers, estimators (classical, fitted-modern, pretrained zero-shot), scoring and calibration checks, and the paper draft |
 | [chaotic-jerk-circuit](https://github.com/martykube/chaotic-jerk-circuit) | A chaotic circuit whose saddle focus and eigenvalues follow from its component values |
 | [chaotic-lorenz-circuit](https://github.com/martykube/chaotic-lorenz-circuit) | An analog Lorenz system that measures its own equations |
-| [tisean](https://github.com/martykube/tisean) | TISEAN 3.0.1, the classical nonlinear time-series toolkit, with fixes, modern builds and tests |
-| [tisean-archive](https://github.com/martykube/tisean-archive) | Every TISEAN version since 2007, buildable today, for reproducing published results |
 | [backprop-1993](https://github.com/martykube/backprop-1993) | The 1993 neural-network modelling of copper electrodissolution, rebuilt with today's tools |
 
-The circuit repositories make a board, record it, and give its true answer with an uncertainty. The estimators that try to recover that answer from the recording, and the scoring, live in stability-from-data.
+The circuit repositories make a board, record the board, and give the board's true answer with an uncertainty. The estimators that try to recover that answer from the recording, and the scoring, live in stability-from-data.
 
 ## The artwork
 
@@ -85,3 +83,7 @@ See `LICENSE.md`.
 ## Live view
 
 No oscilloscope needed: `python3 bench/live.py`, then open http://localhost:8765. It shows the attractor as it is drawn, can replay the last two seconds 10 or 50 times slower, and has a full-screen view for filming. Add `--fake` to try it without a board. Needs numpy and pyserial. It saves nothing, and only one program can use the board at a time, so stop it before running `capture.py`.
+
+---
+
+<p align="center"><sub><i>No meteorologists were harmed in the making of this board. Several showed sensitive dependence on initial conditions, but stayed on the attractor.</i></sub></p>
