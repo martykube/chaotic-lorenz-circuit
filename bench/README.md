@@ -13,6 +13,13 @@
 | `fakeboard.py` | One simulated board with realistic part errors, for testing without hardware |
 | `test_firmware.py` | Runs the real firmware (`../firmware/main.c`) on a PC against simulated boards |
 
+**Calibrate:** The calibration measures the board's own equations, independently of its chaotic data:
+
+1. Power the board for at least 10 minutes first (warm-up).
+2. `python3 bench/capture.py cal --board N` runs the firmware's hold-and-release sequence: switches freeze two of the three signals, release the third, and record how it moves; 120 releases per signal, about a minute.
+3. `python3 bench/fit_cal.py data/bench/boardN/*-cal-*.npz` fits each equation from its releases and prints the board's fixed points and eigenvalues, in the raw ADC volts the recordings use.
+4. `python3 bench/capture.py session --board N` does a calibration, 5 chaotic runs of 62 s, and a second calibration, so drift during the session shows.
+
 **How:**
 
     python3 bench/capture.py id --port /dev/ttyACM0          # which board is this

@@ -29,21 +29,12 @@ The circuit, the fixed points and eigenvalues, and how the board measures its ow
 <p align="center"><img src="doc/results/first-light-board1.png" width="100%" alt="Board 1 first light: the Lorenz butterfly in X vs Z, and two seconds of X, YM and Z"></p>
 <p align="center"><sub>An example of the data you can collect: board 1's butterfly (X vs Z) and two seconds of the three recorded signals, 5 kS/s.</sub></p>
 
-## Calibrate it
-
-The calibration measures the board's own equations, independently of its chaotic data:
-
-1. Power the board for at least 10 minutes first (warm-up).
-2. `python3 bench/capture.py cal --board N` runs the firmware's hold-and-release sequence: switches freeze two of the three signals, release the third, and record how it moves; 120 releases per signal, about a minute.
-3. `python3 bench/fit_cal.py data/bench/boardN/*-cal-*.npz` fits each equation from its releases and prints the board's fixed points and eigenvalues, in the raw ADC volts the recordings use.
-4. `python3 bench/capture.py session --board N` does a calibration, 5 chaotic runs of 62 s, and a second calibration, so drift during the session shows.
-
 ## Build one
 
 1. **Order:** upload the three files in `circuit/kicad/jlcpcb/` (Gerbers, BOM, placement) to a board fab with assembly. For v1.0 we used JLCPCB.
 2. **Solder:** U5 (the ±15 V supply module), the Pico 2 socket strips and J1.
 3. **Flash:** a Pico 2 with headers, from `firmware/` (`firmware/README.md`).
-4. **Run:** calibrate and record (above).
+4. **Run:** calibrate and record ([`bench/README.md`](bench/README.md)).
 
 ## What is in this repository
 
