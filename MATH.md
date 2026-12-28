@@ -119,14 +119,23 @@ A **saddle focus**: fast decay along one direction, a slow outward spiral in the
 | $`O`$ | $`(0, 0, 0)`$ | 11.840, −22.840, −2.679 | 336, −648, −76 |
 | $`C_\pm`$ | $`(\pm 8.511, \pm 8.511, 27.041)`$ | −13.865, 0.0932 ± 10.222 i | −393, 2.64 ± 290 i |
 
-## 4. How sure: tolerances and calibration
+## 4. How sure: tolerances and fitting the board
 
 The multipliers are the weak spot: the AD633 has up to 2 % total error and millivolt offsets. So each board's answer comes in steps:
 
 1. **Nominal:** the numbers above.
 2. **Tolerance band:** simulated boards with random parts (`circuit/truth_mc.py`). With typical multipliers the growth rate could be anywhere in about $`0.093 \pm 0.032`$, a third of its size. That is why this board calibrates.
-3. **Calibrated:** switches freeze two signals and release the third, and the firmware records how it moves. About 120 repeats per signal measure each equation, offsets and cross terms included (`bench/fit_cal.py`). The fixed points then come from a small numerical root-find, and the eigenvalues as above.
-4. **Compare:** each calibrated board should land inside the band. If not, something is wrong, and we find out before using its data.
+3. **Fitted on the board:** the multipliers' errors cannot be timed on a ramp, so the board measures whole equations (`bench/fit_cal.py`). Switches freeze two signals and release the third, and the firmware records how it moves; about 120 releases per signal, each frozen after a random 60–120 ms of chaotic running, so the frozen values spread over the attractor. With the other two frozen, each equation of (4) is linear in the released signal, so each gets its own coefficients, constant term included, in the volts the ADC reports:
+
+```math
+\begin{aligned}
+\dot X &= a_0 + a_1\,YM + b_X\,X \\
+\dot{YM} &= c_0 + c_1 X + c_2 Z + c_3\,XZ + b_Y\,YM \\
+\dot Z &= e_0 + e_1 X + e_2\,YM + e_3\,X\,YM + b_Z\,Z
+\end{aligned} \qquad\qquad (9)
+```
+   During one release the frozen terms are a constant $`k`$, so the signal follows $`v(t) = v_0 e^{bt} + k\,(e^{bt} - 1)/b`$ exactly, and no derivatives are needed. For each equation, $`b`$ is a one-parameter nonlinear least-squares fit over all its releases; given $`b`$, the coefficients are linear and each release's starting value $`v_0`$ drops out. The fixed points then come from a numerical root-find of (9), started at the design's $`C_\pm`$ and $`O`$, and the eigenvalues from its Jacobian, as in (6) but with the fitted numbers.
+4. **Compare:** each fitted board should land inside the band. If not, something is wrong, and we find out before using its data.
 
 Growth rate Re $`\lambda_c`$ at $`C_\pm`$ (the hard one):
 
@@ -143,7 +152,7 @@ The simulated calibration includes the ADC's noise and bow; switch charge inject
 | Level | What it knows | Where |
 |---|---|---|
 | 1. Circuit equations | the schematic and nominal part values | sections 1-3 |
-| 2. Circuit equations fitted to the board | the equations' form; coefficients measured on the board by the hold-and-release calibration (step 3 above) | `bench/fit_cal.py` |
+| 2. Circuit equations fitted to the board | the equations' form; coefficients fitted to the board's hold-and-release recordings (step 3 above) | `bench/fit_cal.py` |
 | 3. Estimate from the recording | nothing about the equations: the full state, or one signal by delay embedding | any analysis method; compare it with level 2 |
 
 Level 2 is computed in the raw ADC volts the chaotic records use: an ADC gain or offset error moves the fixed points slightly but not the eigenvalues, and the methods see the same volts, so the comparison at level 3 is like for like. First two boards (2026-12-27/28), growth rate and rotation at $`C_\pm`$:
