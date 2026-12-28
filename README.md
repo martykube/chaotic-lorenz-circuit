@@ -49,18 +49,14 @@ The calibration measures the board's own equations, independently of its chaotic
 
 ## What is in this repository
 
-| Path | What |
+| Folder | What |
 |---|---|
-| `circuit/DESIGN.md` | Design notes and decisions |
-| `circuit/design.py` | Component values |
-| `circuit/spice_core.py` | ngspice check of the core |
-| `circuit/calib.py` | Simulated calibration and its error |
-| `circuit/truth_mc.py` | Uncertainty without calibration |
-| `circuit/pick_resistors.py` | Search for in-stock precision resistors |
-| `firmware/` | Pico 2 firmware and its USB protocol |
-| `bench/capture.py` | Record calibrations and chaotic runs (`--fake` needs no board) |
-| `bench/fit_cal.py` | Calibration runs -> equations, fixed points, eigenvalues |
-| `bench/test_firmware.py` | Tests the firmware code against simulated boards |
+| [`circuit/`](circuit/README.md) | The design: component values, KiCad project, fab files, SPICE and calibration checks |
+| [`firmware/`](firmware/README.md) | Pico 2 firmware: streams X, YM and Z over USB and runs the calibration |
+| [`bench/`](bench/README.md) | Host software: live view, recording, calibration fit |
+| [`doc/`](doc/README.md) | Pictures of real data |
+
+Each folder's README says why it is there, what is in it, and how to use it. The math is in [MATH.md](MATH.md).
 
 ## The artwork
 
