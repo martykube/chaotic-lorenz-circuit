@@ -42,15 +42,10 @@ The calibration measures the board's own equations, independently of its chaotic
 
 ## Build one
 
-Everything needed to have this board made, and to run it, is in this repository.
-
-1. **Order:** upload `circuit/kicad/jlcpcb/lorenz-gerbers-JLCPCB.zip` to JLCPCB, choose SMT assembly, and add `lorenz-BOM-JLCPCB.csv` and `lorenz-CPL-JLCPCB.csv` from the same folder. Check part orientation in JLC's preview (`circuit/DESIGN.md` lists what to check).
-
-   **Why JLCPCB:** it is the easy choice because of parts. It builds the board and assembles it from its own LCSC parts stock in one order, and the BOM here already lists LCSC part numbers, so nothing has to be sourced separately. Any PCB fab can make the bare board from the Gerbers, though (4 layers). US shops include [OSH Park](https://oshpark.com) (Oregon, bare boards), [Advanced Circuits](https://www.4pcb.com) (Colorado, fabrication and assembly), [Sierra Circuits](https://www.protoexpress.com) (California, fabrication and assembly) and [MacroFab](https://www.macrofab.com) (Texas, assembly). For assembly elsewhere you need manufacturer part numbers rather than LCSC numbers. Each LCSC number's page on lcsc.com gives the manufacturer part; a cross-referenced BOM is on the to-do list.
-2. **Solder:** JLC places the surface-mount parts only. Hand-solder U5 (the ±15 V supply module), the Pico 2 socket strips and J1 (parts in `circuit/DESIGN.md`). That is all the hand work. Goal for the next revision: none, with an SMT supply module (or JLC through-hole assembly) and the Pico mounted by its castellated edge.
-3. **Flash:** plug in a Raspberry Pi Pico 2 with headers; build and flash `firmware/` (`firmware/README.md`).
-4. **Run:** `python3 bench/live.py` to watch the attractor; `python3 bench/capture.py` to record calibrations and chaotic runs.
-5. **The answer:** `python3 bench/fit_cal.py` turns calibration runs into the board's equations, fixed points and eigenvalues, with uncertainty; [MATH.md](MATH.md) works them out from the equations.
+1. **Order:** upload the three files in `circuit/kicad/jlcpcb/` (Gerbers, BOM, placement) to a board fab with assembly. For v1.0 we used JLCPCB.
+2. **Solder:** U5 (the ±15 V supply module), the Pico 2 socket strips and J1.
+3. **Flash:** a Pico 2 with headers, from `firmware/` (`firmware/README.md`).
+4. **Run:** `python3 bench/live.py` to watch the attractor; then calibrate and record (above).
 
 ## What is in this repository
 
