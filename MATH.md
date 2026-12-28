@@ -89,7 +89,7 @@ On the board, $`C_\pm`$ sits at $`X = \pm 2.787`$ V, $`YM = \mp 1.854`$ V, $`Z =
 ```math
 J = \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix} . \qquad\qquad (6)
 ```
-Unlike the jerk board, $`J`$ depends on where you are: the multipliers' products curve the flow. That curvature is what this board is for.
+$`J`$ depends on where you are: the multipliers' products curve the flow. That curvature is what this board is for.
 
 ## 3. The prediction: fixed points and eigenvalues
 

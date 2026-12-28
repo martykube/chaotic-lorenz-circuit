@@ -24,12 +24,12 @@ The board is an analog simulation: three op-amp integrators and two analog multi
 
 The circuit, the fixed points and eigenvalues, and how the board measures its own equations, step by step: [MATH.md](MATH.md).
 
-Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit). Status: board v1.0, fabricated and assembled by JLCPCB.
+Status: board v1.0, fabricated and assembled by JLCPCB.
 
-## First results (board v1.0, 2026-12-27)
+## Example data (board v1.0)
 
 <p align="center"><img src="doc/results/first-light-board1.png" width="100%" alt="Board 1 first light: the Lorenz butterfly in X vs Z, and two seconds of X, YM and Z"></p>
-<p align="center"><sub>Board 1, first light: the butterfly (X vs Z) and two seconds of the three recorded signals, 5 kS/s.</sub></p>
+<p align="center"><sub>An example of the data you can collect: board 1's butterfly (X vs Z) and two seconds of the three recorded signals, 5 kS/s.</sub></p>
 
 Two boards built so far. Each board's own calibration (level 2) against the design (level 1), growth rate and rotation at the two outer fixed points $C_\pm$, per time unit:
 
