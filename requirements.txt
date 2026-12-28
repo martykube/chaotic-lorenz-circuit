@@ -1,0 +1,5 @@
+# Python packages for the bench tools, the simulator and the circuit checks (versions CI uses).
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+pyserial==3.5

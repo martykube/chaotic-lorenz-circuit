@@ -1,0 +1,101 @@
+# Every push and pull request, on a fresh machine:
+#   firmware   build it for the Pico 2 with the pinned SDK; rebuild the frozen release and check its hash
+#   simulator  the README's no-hardware paths: the real firmware compiled for a PC, on simulated boards
+#   circuit    the design numbers, SPICE on the drawn circuit, and the Monte Carlo over part tolerances
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PICO_SDK_PATH: /home/runner/pico-sdk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Toolchain and Pico SDK 2.2.0
+        run: |
+          apt=$(sed -n 's/^apt=//p' firmware/FROZEN)
+          sudo apt-get update && sudo apt-get install -y $apt cmake
+          want=$(sed -n 's/^gcc=//p' firmware/FROZEN); got=$(arm-none-eabi-gcc -dumpversion)
+          [ "$got" = "$want" ] || { echo "FAILED: arm-none-eabi-gcc $got, firmware/FROZEN says $want"; exit 1; }
+          git clone --depth 1 --branch 2.2.0 https://github.com/raspberrypi/pico-sdk.git $PICO_SDK_PATH
+          git -C $PICO_SDK_PATH submodule update --init --depth 1 lib/tinyusb
+          arm-none-eabi-gcc --version | head -1
+      - name: Build
+        run: |
+          cmake -S firmware -B firmware/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build firmware/build -j
+          sha256sum firmware/build/lorenz_fw.uf2
+      - name: Rebuild the frozen release and check its hash
+        run: |
+          . <(grep -E '^(commit|build_date|sha256)=' firmware/FROZEN)
+          git cat-file -e "$commit^{commit}" || { echo "FAILED: frozen commit $commit not found"; exit 1; }
+          rc=0; git diff --quiet "$commit" HEAD -- firmware ':(exclude)firmware/*.md' ':(exclude)firmware/FROZEN' || rc=$?
+          case $rc in
+            0) ;;
+            1) echo "firmware changed since the frozen release $commit: skipping the hash check"; exit 0 ;;
+            *) echo "FAILED: git diff exited $rc"; exit 1 ;;
+          esac
+          export SOURCE_DATE_EPOCH=$(date -ud "$build_date 12:00" +%s)
+          cmake -S firmware -B firmware/build-frozen -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build firmware/build-frozen -j > /dev/null
+          got=$(sha256sum firmware/build-frozen/lorenz_fw.uf2 | cut -d' ' -f1)
+          echo "frozen $sha256"; echo "rebuilt $got"
+          [ "$got" = "$sha256" ] || { echo "FAILED: the rebuild does not match the frozen firmware"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lorenz_fw
+          path: firmware/build/lorenz_fw.uf2
+
+  simulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Firmware against simulated boards (bench/test_firmware.py)
+        run: cd bench && python test_firmware.py
+      - name: Record with capture.py --fake, fit, and recover the answer
+        run: cd bench && python check_simulator.py
+      - name: Live view on a simulated board (live.py --fake)
+        run: bench/check_live.sh
+
+  circuit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: ngspice
+        run: sudo apt-get update && sudo apt-get install -y libngspice0
+      - name: Design numbers in MATH.md
+        run: cd circuit && python check_design.py && python design.py
+      - name: SPICE on the core circuit
+        run: cd circuit && python spice_core.py
+      - name: SPICE on the drawn netlist (every part, switch and clamp)
+        run: cd circuit && python spice_netlist.py
+      - name: Simulated calibration and how well it recovers the equations
+        run: cd circuit && python calib.py
+      - name: Uncertainty of the answer from part tolerances (Monte Carlo)
+        run: cd circuit && python truth_mc.py
