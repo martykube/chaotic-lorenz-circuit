@@ -15,3 +15,5 @@ At power-up all three signals run, so the circuit works without the laptop.
 **Test without a board:** `python bench/test_firmware.py` compiles this same `main.c` for the PC (`hosttest/`), connects it to a simulated Lorenz board, and checks the commands, the switch timestamps and the calibration result.
 
 **Not yet tested on hardware** (boards ordered 2026-12-15). The PC test cannot check the real ADC, DMA, USB or pin wiring, hold droop beyond an assumed 1 nA, or switch charge injection.
+
+**Calibration:** the firmware runs the hold-and-release sequence itself (`CAL` command, `PROTOCOL.md`). How to run a calibration and fit it: [`../bench/README.md`](../bench/README.md).
