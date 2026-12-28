@@ -138,13 +138,31 @@ Growth rate Re $`\lambda_c`$ at $`C_\pm`$ (the hard one):
 
 The simulated calibration includes the ADC's noise and bow; switch charge injection and hold droop are not yet in it (`circuit/DESIGN.md`).
 
+### Three levels for one board
+
+| Level | What it knows | Where |
+|---|---|---|
+| 1. Circuit equations | the schematic and nominal part values | sections 1-3 |
+| 2. Circuit equations fitted to the board | the equations' form; coefficients measured on the board by the hold-and-release calibration (step 3 above) | `bench/fit_cal.py` |
+| 3. Estimate from the recording | nothing about the equations: the full state, or one signal by delay embedding | [stability-from-data](https://github.com/martykube/stability-from-data) |
+
+Level 2 is computed in the raw ADC volts the chaotic records use: an ADC gain or offset error moves the fixed points slightly but not the eigenvalues, and the methods see the same volts, so the comparison at level 3 is like for like. First two boards (2026-12-27/28), growth rate and rotation at $`C_\pm`$:
+
+| | $`C_+`$ | $`C_-`$ |
+|---|---|---|
+| Level 1 (design, $`\rho = 28.04`$) | $`0.093 \pm 10.22\,i`$ | $`0.093 \pm 10.22\,i`$ |
+| Level 2, board 1 (three calibrations agree within 0.3 %) | $`0.090 \pm 10.07\,i`$ | $`0.077 \pm 10.08\,i`$ |
+| Level 2, board 2 | $`0.097 \pm 10.05\,i`$ | $`0.077 \pm 10.07\,i`$ |
+
+Both boards sit about 1.5 % below the design in rotation, and both show $`C_+`$ growing faster than $`C_-`$; that asymmetry is still to be explained (design, a shared offset, or the fit).
+
 ## 5. The experiment: testing the prediction with data
 
 The board records X, YM and Z, the full state, so a method needs no delay embedding. The trajectory circles $`C_+`$ and $`C_-`$ in turn and visits each only briefly before being thrown to the other, so a method has to infer the fixed points and eigenvalues from short, repeated passes.
 
 - **Easy:** the locations $`C_\pm`$ and the rotation Im $`\lambda_c = 10.2`$, visible in every turn.
 - **Hard:** the growth rate Re $`\lambda_c = 0.0932`$, about 1 % of the rotation, so the spiral grows only 6 % per turn; it is also the number the calibration matters most for (section 4).
-- **Scoring:** each estimate is compared with the board's calibrated answer and its range.
+- **Scoring:** each estimate is compared with the board's fitted answer (level 2) and its range, in the raw ADC volts both sides share.
 
 The methods and the scoring live in the companion repo, [stability-from-data](https://github.com/martykube/stability-from-data).
 
