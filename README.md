@@ -26,6 +26,30 @@ The circuit, the fixed points and eigenvalues, and how the board measures its ow
 
 Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit). Status: board v1.0, fabricated and assembled by JLCPCB.
 
+## First results (board v1.0, 2026-12-27)
+
+<p align="center"><img src="doc/results/first-light-board1.png" width="100%" alt="Board 1 first light: the Lorenz butterfly in X vs Z, and two seconds of X, YM and Z"></p>
+<p align="center"><sub>Board 1, first light: the butterfly (X vs Z) and two seconds of the three recorded signals, 5 kS/s.</sub></p>
+
+Two boards built so far. Each board's own calibration (level 2) against the design (level 1), growth rate and rotation at the two outer fixed points $C_\pm$, per time unit:
+
+| | $C_+$ | $C_-$ |
+|---|---|---|
+| Design | 0.093 ± 10.22 i | 0.093 ± 10.22 i |
+| Board 1 (three calibrations agree within 0.3 %) | 0.090 ± 10.07 i | 0.077 ± 10.08 i |
+| Board 2 | 0.097 ± 10.05 i | 0.077 ± 10.07 i |
+
+Both boards rotate about 1.5 % slower than the design, and on both $C_+$ grows faster than $C_-$; that asymmetry is not explained yet. Details in [MATH.md](MATH.md) section 4.
+
+## Calibrate it
+
+The calibration measures the board's own equations, independently of its chaotic data:
+
+1. Power the board for at least 10 minutes first (warm-up).
+2. `python3 bench/capture.py cal --board N` runs the firmware's hold-and-release sequence: switches freeze two of the three signals, release the third, and record how it moves; 120 releases per signal, about a minute.
+3. `python3 bench/fit_cal.py data/bench/boardN/*-cal-*.npz` fits each equation from its releases and prints the board's fixed points and eigenvalues, in the raw ADC volts the recordings use.
+4. `python3 bench/capture.py session --board N` does a calibration, 5 chaotic runs of 62 s, and a second calibration, so drift during the session shows.
+
 ## Build one
 
 Everything needed to have this board made, and to run it, is in this repository.
