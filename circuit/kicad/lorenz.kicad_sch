@@ -1,5 +1,5 @@
 (kicad_sch (version 20250114) (generator "gen_sch.py") (generator_version "9.0") (uuid "382ce94f-8cf0-5acd-9b48-fed4c59fbf1c") (paper "A2")
-(title_block (title "Chaotic Lorenz circuit: benchmark board") (rev "v1.0") (comment 1 "sigma 10, rho 28.04, beta 2.679; open hardware (CERN-OHL-S)"))
+(title_block (title "Chaotic Lorenz circuit: benchmark board") (date "2026-12-15") (rev "v1.0") (comment 1 "sigma 10, rho 28.04, beta 2.679; open hardware (CERN-OHL-S)"))
 (lib_symbols
 (symbol "Amplifier_Operational:TL074"
 		(pin_names

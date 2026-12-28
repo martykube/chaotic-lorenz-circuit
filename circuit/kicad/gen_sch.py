@@ -141,7 +141,7 @@ for i in range(4): P(f'H{i+1}', 'Mechanical', 'MountingHole', 340+10*i, 210, 'M3
 # ---------------- emit ----------------
 def fmt(v): return f'{v:.4f}'.rstrip('0').rstrip('.')
 out = [f'(kicad_sch (version 20250114) (generator "gen_sch.py") (generator_version "9.0") (uuid "{ROOT}") (paper "A2")',
-       '(title_block (title "Chaotic Lorenz circuit: benchmark board") (rev "v1.0") (comment 1 "sigma 10, rho 28.04, beta 2.679; open hardware (CERN-OHL-S)"))',
+       '(title_block (title "Chaotic Lorenz circuit: benchmark board") (date "2026-12-15") (rev "v1.0") (comment 1 "sigma 10, rho 28.04, beta 2.679; open hardware (CERN-OHL-S)"))',
        '(lib_symbols']
 seen = set()
 for p in parts:
