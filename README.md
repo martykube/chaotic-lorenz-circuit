@@ -45,7 +45,7 @@ The calibration measures the board's own equations, independently of its chaotic
 1. **Order:** upload the three files in `circuit/kicad/jlcpcb/` (Gerbers, BOM, placement) to a board fab with assembly. For v1.0 we used JLCPCB.
 2. **Solder:** U5 (the ±15 V supply module), the Pico 2 socket strips and J1.
 3. **Flash:** a Pico 2 with headers, from `firmware/` (`firmware/README.md`).
-4. **Run:** `python3 bench/live.py` to watch the attractor; then calibrate and record (above).
+4. **Run:** calibrate and record (above).
 
 ## What is in this repository
 
@@ -53,30 +53,16 @@ The calibration measures the board's own equations, independently of its chaotic
 |---|---|
 | [`circuit/`](circuit/README.md) | The design: component values, KiCad project, fab files, SPICE and calibration checks |
 | [`firmware/`](firmware/README.md) | Pico 2 firmware: streams X, YM and Z over USB and runs the calibration |
-| [`bench/`](bench/README.md) | Host software: live view, recording, calibration fit |
+| [`bench/`](bench/README.md) | Host software: recording and calibration fit |
 | [`doc/`](doc/README.md) | Pictures of real data |
 
 Each folder's README says why it is there, what is in it, and how to use it. The math is in [MATH.md](MATH.md).
-
-## The artwork
-
-<p align="center"><img src="circuit/art/badge.png" width="160" alt="The Chaotic Lorenz badge: the Lorenz butterfly"></p>
-
-<p align="center">
-  <img src="circuit/render/lorenz-bottom.png" width="60%" alt="3D render of the back of the board">
-</p>
-
-The back carries the house badge with the simulated Lorenz attractor in exposed copper (gold with an ENIG finish, silver with HASL), a dedication to Dr. Edward N. Lorenz (1917–2008), and the warning NOT TO BE USED FOR WEATHER FORECASTING (or navigation). Art sources and generator: `circuit/art/`.
 
 ## Licences
 - Hardware (everything under `circuit/`): **CERN-OHL-S-2.0**
 - Firmware and software (`firmware/`, `bench/`, scripts): **MIT**
 
 See `LICENSE.md`.
-
-## Live view
-
-No oscilloscope needed: `python3 bench/live.py`, then open http://localhost:8765. It shows the attractor as it is drawn, can replay the last two seconds 10 or 50 times slower, and has a full-screen view for filming. Add `--fake` to try it without a board. Needs numpy and pyserial. It saves nothing, and only one program can use the board at a time, so stop it before running `capture.py`.
 
 ---
 
