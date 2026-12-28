@@ -9,15 +9,27 @@ An open-hardware analog Lorenz system with a **measurable answer**: the board is
 
 We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for the board's fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known from first principles, with only their coefficients measured, on the board itself. That gives three levels of answer: the circuit equations, the same equations fitted to this board, and whatever a method recovers from the recorded time series alone ([below](#part-of-a-larger-project)). The board bridges the gap between simulations, where the answer is exact, and real-world data, where nobody knows it.
 
-Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
+The board is an analog simulation: three op-amp integrators and two analog multipliers obey the Lorenz differential equations in real time,
 
     x' = 10 (y - x)     y' = x (28 - z) - y     z' = x y - (8/3) z        (one time unit = 35 ms, nominal)
 
-Fixed points and eigenvalues worked out from these equations, step by step: [MATH.md](MATH.md).
+The circuit, the fixed points and eigenvalues, and how the board measures its own equations, step by step: [MATH.md](MATH.md).
 
-Three op-amp integrators and two AD633 multipliers. The curved (product) terms are the point: the jerk circuit's equations are straight-line near its fixed points, and these are not.
+Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit). Status: board v1.0, fabricated and assembled by JLCPCB.
 
-**Calibration idea:** switches freeze two of the three signals at whatever values they have, release the third, and record how it moves. Repeating that many times measures each equation.
+## Build one
+
+Everything needed to have this board made, and to run it, is in this repository.
+
+1. **Order:** upload `circuit/kicad/jlcpcb/lorenz-gerbers-JLCPCB.zip` to JLCPCB, choose SMT assembly, and add `lorenz-BOM-JLCPCB.csv` and `lorenz-CPL-JLCPCB.csv` from the same folder. Check part orientation in JLC's preview (`circuit/DESIGN.md` lists what to check).
+
+   **Why JLCPCB:** it is the easy choice because of parts. It builds the board and assembles it from its own LCSC parts stock in one order, and the BOM here already lists LCSC part numbers, so nothing has to be sourced separately. Any PCB fab can make the bare board from the Gerbers, though (4 layers). US shops include [OSH Park](https://oshpark.com) (Oregon, bare boards), [Advanced Circuits](https://www.4pcb.com) (Colorado, fabrication and assembly), [Sierra Circuits](https://www.protoexpress.com) (California, fabrication and assembly) and [MacroFab](https://www.macrofab.com) (Texas, assembly). For assembly elsewhere you need manufacturer part numbers rather than LCSC numbers. Each LCSC number's page on lcsc.com gives the manufacturer part; a cross-referenced BOM is on the to-do list.
+2. **Solder:** JLC places the surface-mount parts only. Hand-solder U5 (the ±15 V supply module), the Pico 2 socket strips and J1 (parts in `circuit/DESIGN.md`). That is all the hand work. Goal for the next revision: none, with an SMT supply module (or JLC through-hole assembly) and the Pico mounted by its castellated edge.
+3. **Flash:** plug in a Raspberry Pi Pico 2 with headers; build and flash `firmware/` (`firmware/README.md`).
+4. **Run:** `python3 bench/live.py` to watch the attractor; `python3 bench/capture.py` to record calibrations and chaotic runs.
+5. **The answer:** `python3 bench/fit_cal.py` turns calibration runs into the board's equations, fixed points and eigenvalues, with uncertainty; [MATH.md](MATH.md) works them out from the equations.
+
+## What is in this repository
 
 | Path | What |
 |---|---|
@@ -31,20 +43,6 @@ Three op-amp integrators and two AD633 multipliers. The curved (product) terms a
 | `bench/capture.py` | Record calibrations and chaotic runs (`--fake` needs no board) |
 | `bench/fit_cal.py` | Calibration runs -> equations, fixed points, eigenvalues |
 | `bench/test_firmware.py` | Tests the firmware code against simulated boards |
-
-Status: board v1.0, fabricated and assembled by JLCPCB.
-
-## Build one
-
-Everything needed to have this board made, and to run it, is in this repository.
-
-1. **Order:** upload `circuit/kicad/jlcpcb/lorenz-gerbers-JLCPCB.zip` to JLCPCB, choose SMT assembly, and add `lorenz-BOM-JLCPCB.csv` and `lorenz-CPL-JLCPCB.csv` from the same folder. Check part orientation in JLC's preview (`circuit/DESIGN.md` lists what to check).
-
-   **Why JLCPCB:** it is the easy choice because of parts. It builds the board and assembles it from its own LCSC parts stock in one order, and the BOM here already lists LCSC part numbers, so nothing has to be sourced separately. Any PCB fab can make the bare board from the Gerbers, though (4 layers). US shops include [OSH Park](https://oshpark.com) (Oregon, bare boards), [Advanced Circuits](https://www.4pcb.com) (Colorado, fabrication and assembly), [Sierra Circuits](https://www.protoexpress.com) (California, fabrication and assembly) and [MacroFab](https://www.macrofab.com) (Texas, assembly). For assembly elsewhere you need manufacturer part numbers rather than LCSC numbers. Each LCSC number's page on lcsc.com gives the manufacturer part; a cross-referenced BOM is on the to-do list.
-2. **Solder:** JLC places the surface-mount parts only. Hand-solder U5 (the ±15 V supply module), the Pico 2 socket strips and J1 (parts in `circuit/DESIGN.md`). That is all the hand work. Goal for the next revision: none, with an SMT supply module (or JLC through-hole assembly) and the Pico mounted by its castellated edge.
-3. **Flash:** plug in a Raspberry Pi Pico 2 with headers; build and flash `firmware/` (`firmware/README.md`).
-4. **Run:** `python3 bench/live.py` to watch the attractor; `python3 bench/capture.py` to record calibrations and chaotic runs.
-5. **The answer:** `python3 bench/fit_cal.py` turns calibration runs into the board's equations, fixed points and eigenvalues, with uncertainty; [MATH.md](MATH.md) works them out from the equations.
 
 ## Part of a larger project
 
