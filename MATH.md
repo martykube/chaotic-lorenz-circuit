@@ -110,14 +110,14 @@ Try $`\boldsymbol\delta = \mathbf v\, e^{\lambda t}`$; a solution needs $`\det(\
 with roots
 
 ```math
-\lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.222\,i \quad (\text{per time unit}). \qquad\qquad (8)
+\lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.221\,i \quad (\text{per time unit}). \qquad\qquad (8)
 ```
 A **saddle focus**: fast decay along one direction, a slow outward spiral in the other two, growing only $`1.059\times`$ per turn. In real time: growth 2.64 s⁻¹, rotation 46.2 Hz, decay −393 s⁻¹. (Check: the roots sum to $`-(\sigma + \beta + 1)`$. ✓)
 
 | Point | Location ($`x, y, z`$) | Eigenvalues (per time unit) | Per second |
 |---|---|---|---|
 | $`O`$ | $`(0, 0, 0)`$ | 11.840, −22.840, −2.679 | 336, −648, −76 |
-| $`C_\pm`$ | $`(\pm 8.511, \pm 8.511, 27.041)`$ | −13.865, 0.0932 ± 10.222 i | −393, 2.64 ± 290 i |
+| $`C_\pm`$ | $`(\pm 8.511, \pm 8.511, 27.041)`$ | −13.865, 0.0932 ± 10.221 i | −393, 2.64 ± 290 i |
 
 ## 4. How sure: tolerances and fitting the board
 

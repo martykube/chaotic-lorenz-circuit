@@ -10,5 +10,5 @@ print(f'sigma {SIGMA:.3f} rho {RHO:.3f} beta {BETA:.3f}; C+- at {c:.3f}; O {np.r
 assert np.allclose([SIGMA, RHO, BETA], [10.000, 28.041, 2.679], atol=6e-4)
 assert np.isclose(c, 8.511, atol=6e-4)
 assert np.allclose(eo, [-22.840, -2.679, 11.840], atol=6e-4)
-assert np.allclose([ec[1].real, ec[2].real, ec[2].imag], [-13.865, 0.0932, 10.222], atol=1e-3)   # MATH.md: 10.222 (computed 10.2212)
+assert np.allclose([ec[1].real, ec[2].real, ec[2].imag], [-13.865, 0.0932, 10.221], atol=6e-4)
 print('ok: MATH.md sections 1-3 numbers reproduce')
