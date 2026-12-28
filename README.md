@@ -1,15 +1,13 @@
 # Chaotic Lorenz Circuit
 
-**The Lorenz butterfly on a circuit board.** Op-amps and analog multipliers solve Lorenz's 1963 equations in real time, a Raspberry Pi Pico 2 records the result over USB, and the board measures its own equations, so the answer a good analysis of that recording should find is known. Here is the board:
-
-<p align="center"><img src="circuit/art/badge.png" width="220" alt="The Chaotic Lorenz badge: the Lorenz butterfly"></p>
+**The Lorenz butterfly on a circuit board.** Lorenz's 1963 equations are the best-known chaotic system there is; this board solves them in real time with op-amps and analog multipliers, and a Raspberry Pi Pico 2 records all three variables over USB. It is built for anyone who estimates fixed points and their stability from data: a real, noisy, physical system whose answer is known, because the board measures its own equations, so you can test a method against hardware instead of only against simulations. Here is the board:
 
 <p align="center"><img src="circuit/render/lorenz-angle.png" width="54%" alt="3D render of the assembled board"> <img src="circuit/render/lorenz-top.png" width="40%" alt="3D render, top view"></p>
 <p align="center"><sub>KiCad 3D renders of board v1.0.</sub></p>
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so the board's unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
 
-We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for the board's fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known, not fitted to the data.
+We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for the board's fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known from first principles, with only their coefficients measured, on the board itself. That gives three levels of answer: the circuit equations, the same equations fitted to this board, and whatever a method recovers from the recorded time series alone ([below](#part-of-a-larger-project)). The board bridges the gap between simulations, where the answer is exact, and real-world data, where nobody knows it.
 
 Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit).
 
@@ -75,6 +73,8 @@ The circuit repositories make a board, record the board, and give the board's tr
 Level 1 vs level 2 shows how well the board matches its design; level 2 vs level 3 is the benchmark.
 
 ## The artwork
+
+<p align="center"><img src="circuit/art/badge.png" width="160" alt="The Chaotic Lorenz badge: the Lorenz butterfly"></p>
 
 <p align="center">
   <img src="circuit/render/lorenz-bottom.png" width="60%" alt="3D render of the back of the board">
