@@ -7,7 +7,12 @@
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so the board's unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
 
-We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for the board's fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known from first principles, with only their coefficients measured, on the board itself. That gives three levels of answer: the circuit equations, the same equations fitted to this board, and whatever a method recovers from the recorded time series alone ([below](#part-of-a-larger-project)). The board bridges the gap between simulations, where the answer is exact, and real-world data, where nobody knows it.
+We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for the board's fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known from first principles, with only their coefficients measured, on the board itself. That gives three levels of answer: the circuit equations, the same equations fitted to this board, and whatever a method recovers from the recorded time series alone. The board bridges the gap between simulations, where the answer is exact, and real-world data, where nobody knows it.
+
+**Three answers from one board:**
+1. **The circuit equations**, from the schematic ([MATH.md](MATH.md)).
+2. **The same equations fitted to this board**, in the volts it records: the answer key.
+3. **What a method recovers from the recording alone**; compare it with 2.
 
 The board is an analog simulation: three op-amp integrators and two analog multipliers obey the Lorenz differential equations in real time:
 
@@ -47,29 +52,6 @@ Everything needed to have this board made, and to run it, is in this repository.
 | `bench/capture.py` | Record calibrations and chaotic runs (`--fake` needs no board) |
 | `bench/fit_cal.py` | Calibration runs -> equations, fixed points, eigenvalues |
 | `bench/test_firmware.py` | Tests the firmware code against simulated boards |
-
-## Part of a larger project
-
-These repositories are parts of one larger project: testing how well the stability of a system can be estimated from its data. Each is useful on its own.
-
-**Who might want this:**
-- **Researchers** working on data-driven dynamics (system identification, fixed-point and eigenvalue estimation, pretrained dynamics models) who want real, noisy data with a known answer.
-- **Teachers** of nonlinear dynamics, control or circuits who want a bench demo of chaos where every equation follows from the parts.
-- **Students and hobbyists** who want to build a chaotic circuit and follow it from schematic to eigenvalues.
-
-| Repository | What it gives you |
-|---|---|
-| [stability-from-data](https://github.com/martykube/stability-from-data) | The benchmark: test systems with exact answers, estimators (classical, fitted-modern, pretrained zero-shot), scoring and calibration checks, and the paper draft |
-| [chaotic-jerk-circuit](https://github.com/martykube/chaotic-jerk-circuit) | A chaotic circuit whose saddle focus and eigenvalues follow from its component values |
-| [chaotic-lorenz-circuit](https://github.com/martykube/chaotic-lorenz-circuit) | An analog Lorenz system that measures its own equations |
-| [backprop-1993](https://github.com/martykube/backprop-1993) | The 1993 neural-network modelling of copper electrodissolution, rebuilt with today's tools |
-
-The circuit repositories make a board, record the board, and give the board's true answer with an uncertainty. The estimators that try to recover that answer from the recording, and the scoring, live in stability-from-data.
-
-**Three answers from one board:**
-1. **The circuit equations**, from the schematic ([MATH.md](MATH.md)).
-2. **The same equations fitted to this board**, in the volts it records: the answer key.
-3. **What a method recovers from the recording alone**: what [stability-from-data](https://github.com/martykube/stability-from-data) tests against 2.
 
 ## The artwork
 
