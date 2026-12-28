@@ -7,6 +7,13 @@
 		(legacy_teardrops no)
 	)
 	(paper "A4")
+	(title_block
+		(title "Chaotic Lorenz circuit: benchmark board")
+		(date "2026-12-15")
+		(rev "v1.0")
+		(company "Marty Kube")
+		(comment 1 "open hardware (CERN-OHL-S-2.0)")
+	)
 	(layers
 		(0 "F.Cu" signal)
 		(4 "In1.Cu" power)

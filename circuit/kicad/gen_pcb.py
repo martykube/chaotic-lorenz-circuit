@@ -104,6 +104,9 @@ for x1, y1, x2, y2 in [(0, 0, W, 1.0), (0, H - 1.0, W, H), (0, 0, 1.0, H), (W - 
 
 sys.path.insert(0, '../art'); import to_kicad
 print('gold keepout', to_kicad.add_keepout(b))
+# Title block (shown in KiCad's PCB editor and on PDF plots); date = the day this rev was ordered
+tb = b.GetTitleBlock(); tb.SetTitle('Chaotic Lorenz circuit: benchmark board'); tb.SetDate('2026-12-15'); tb.SetRevision('v1.0')
+tb.SetCompany('Marty Kube'); tb.SetComment(0, 'open hardware (CERN-OHL-S-2.0)'); b.SetTitleBlock(tb)
 pcbnew.SaveBoard('lorenz.kicad_pcb', b)
 print('saved', len(fps), 'footprints,', len(nets), 'nets')
 print('DSN', pcbnew.ExportSpecctraDSN(b, 'lorenz.dsn'))
