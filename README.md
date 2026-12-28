@@ -62,13 +62,10 @@ These repositories are parts of one larger project: testing how well the stabili
 
 The circuit repositories make a board, record the board, and give the board's true answer with an uncertainty. The estimators that try to recover that answer from the recording, and the scoring, live in stability-from-data.
 
-**Three answers for one board.** Each board's stability is worked out three ways, from most to least knowledge:
-
-1. **The circuit equations:** derived from the schematic and the parts' laws, with nominal component values ([MATH.md](MATH.md) sections 1-3). This is the design.
-2. **The circuit equations fitted to the board:** the same equations, with their coefficients measured on each physical board from its three recorded state variables ([MATH.md](MATH.md) section 4). This is the answer key the benchmark scores against. It is computed in the raw ADC volts the recording uses, so channel offsets and the ADC's scale drop out of the comparison.
-3. **An estimate from the recording alone:** a method that does not know the equations recovers the fixed points and eigenvalues from the time series: from the full state, or from a single signal by delay embedding. This is what [stability-from-data](https://github.com/martykube/stability-from-data) tests: how close level 3 gets to level 2.
-
-Level 1 vs level 2 shows how well the board matches its design; level 2 vs level 3 is the benchmark.
+**Three answers from one board:**
+1. **The circuit equations**, from the schematic ([MATH.md](MATH.md)).
+2. **The same equations fitted to this board**, in the volts it records: the answer key.
+3. **What a method recovers from the recording alone**: what [stability-from-data](https://github.com/martykube/stability-from-data) tests against 2.
 
 ## The artwork
 
