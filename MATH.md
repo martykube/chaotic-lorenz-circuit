@@ -89,7 +89,7 @@ On the board, $`C_\pm`$ sits at $`X = \pm 2.787`$ V, $`YM = \mp 1.854`$ V, $`Z =
 ```math
 J = \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix} . \qquad\qquad (6)
 ```
-Unlike the jerk board, $`J`$ depends on where you are: the multipliers' products curve the flow. That curvature is what this board is for.
+$`J`$ depends on where you are: the multipliers' products curve the flow. That curvature is what this board is for.
 
 ## 3. The prediction: fixed points and eigenvalues
 
@@ -144,7 +144,7 @@ The simulated calibration includes the ADC's noise and bow; switch charge inject
 |---|---|---|
 | 1. Circuit equations | the schematic and nominal part values | sections 1-3 |
 | 2. Circuit equations fitted to the board | the equations' form; coefficients measured on the board by the hold-and-release calibration (step 3 above) | `bench/fit_cal.py` |
-| 3. Estimate from the recording | nothing about the equations: the full state, or one signal by delay embedding | [stability-from-data](https://github.com/martykube/stability-from-data) |
+| 3. Estimate from the recording | nothing about the equations: the full state, or one signal by delay embedding | any analysis method; compare it with level 2 |
 
 Level 2 is computed in the raw ADC volts the chaotic records use: an ADC gain or offset error moves the fixed points slightly but not the eigenvalues, and the methods see the same volts, so the comparison at level 3 is like for like. First two boards (2026-12-27/28), growth rate and rotation at $`C_\pm`$:
 
@@ -164,7 +164,6 @@ The board records X, YM and Z, the full state, so a method needs no delay embedd
 - **Hard:** the growth rate Re $`\lambda_c = 0.0932`$, about 1 % of the rotation, so the spiral grows only 6 % per turn; it is also the number the calibration matters most for (section 4).
 - **Scoring:** each estimate is compared with the board's fitted answer (level 2) and its range, in the raw ADC volts both sides share.
 
-The methods and the scoring live in the companion repo, [stability-from-data](https://github.com/martykube/stability-from-data).
 
 ## References
 
