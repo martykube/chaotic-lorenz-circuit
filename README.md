@@ -7,7 +7,7 @@
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so the board's unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
 
-We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for the board's fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known from first principles, with only their coefficients measured, on the board itself. That gives three levels of answer: the circuit equations, the same equations fitted to this board, and whatever a method recovers from the recorded time series alone. The board bridges the gap between simulations, where the answer is exact, and real-world data, where nobody knows it.
+We know the answer because we know the equations: every part obeys a known law (resistors, capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's differential equations follow from first principles, and the board measures their coefficients on itself. That makes it a bridge between simulations, where the answer is exact, and real-world data, where nobody knows it.
 
 **Three answers from one board:**
 1. **The circuit equations**, from the schematic ([MATH.md](MATH.md)).
