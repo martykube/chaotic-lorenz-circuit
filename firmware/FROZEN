@@ -7,4 +7,6 @@ commit=d28d7aa
 build_date=2026-12-15
 sha256=2f8afbf19bab99cfdbe3466af1ffbe874ce01096a7710f94bfedcbd64a826ba8
 pico_sdk=2.2.0
-toolchain=arm-none-eabi-gcc 13.2.1 (Ubuntu 24.04 gcc-arm-none-eabi)
+gcc=13.2.1
+# Ubuntu 24.04 packages CI installs (pinned): gcc-arm-none-eabi, libnewlib-arm-none-eabi, binutils-arm-none-eabi
+apt=gcc-arm-none-eabi=15:13.2.rel1-2 libnewlib-arm-none-eabi=4.4.0.20231231-2 binutils-arm-none-eabi=2.42-1ubuntu1+23
