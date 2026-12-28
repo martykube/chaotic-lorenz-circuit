@@ -1,0 +1,12 @@
+# The firmware file the boards run: rebuild it and check you get the same bytes.
+# The build embeds a date string (Pico SDK binary info, set when the build folder was first made), so pin it:
+# SOURCE_DATE_EPOCH = noon UTC on build_date.
+# CI rebuilds it whenever firmware/ (other than *.md) is unchanged since commit, and the hash must match.
+version=0.2
+commit=d28d7aa
+build_date=2026-12-15
+sha256=2f8afbf19bab99cfdbe3466af1ffbe874ce01096a7710f94bfedcbd64a826ba8
+pico_sdk=2.2.0
+gcc=13.2.1
+# Ubuntu 24.04 packages CI installs (pinned): gcc-arm-none-eabi, libnewlib-arm-none-eabi, binutils-arm-none-eabi
+apt=gcc-arm-none-eabi=15:13.2.rel1-2 libnewlib-arm-none-eabi=4.4.0.20231231-2 binutils-arm-none-eabi=2.42-1ubuntu1+23
