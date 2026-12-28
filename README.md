@@ -9,10 +9,11 @@ An open-hardware analog Lorenz system with a **measurable answer**: the board is
 
 We know the answer because the equations are built in. Each op-amp integrator turns currents through precision resistors into a capacitor voltage (i = C dv/dt), and each multiplier computes XY/10 V, so Lorenz's equations, with σ, ρ and β set by resistor ratios, follow from the parts by first principles; the board's calibration then measures those coefficients on each physical copy, and repeat calibrations agree to 0.3 %.
 
-**Three answers from one board**, which make it a bridge between simulations, where the answer is exact, and real-world data, where nobody knows it:
-1. **The circuit equations**, from the schematic ([MATH.md](MATH.md)).
-2. **The same equations fitted to this board**, in the volts it records: the answer key.
-3. **What a method recovers from the recording alone**; compare it with 2.
+**Two known answers from one board**, which make it a bridge between simulations, where the answer is exact, and real-world data, where nobody knows it:
+1. **The circuit equations**, from the schematic ([MATH.md §1–3](MATH.md#1-the-circuit)).
+2. **The same equations fitted to this board**, in the volts it records ([MATH.md §4](MATH.md#three-levels-for-one-board)).
+
+Then record a time series and see how close your method gets.
 
 The board is an analog simulation: three op-amp integrators and two analog multipliers obey the Lorenz differential equations in real time:
 
