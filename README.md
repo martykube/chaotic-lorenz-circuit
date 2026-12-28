@@ -24,8 +24,6 @@ The board is an analog simulation: three op-amp integrators and two analog multi
 
 The circuit, the fixed points and eigenvalues, and how the board measures its own equations, step by step: [MATH.md](MATH.md).
 
-Status: board v1.0, fabricated and assembled by JLCPCB.
-
 ## Example data (board v1.0)
 
 <p align="center"><img src="doc/results/first-light-board1.png" width="100%" alt="Board 1 first light: the Lorenz butterfly in X vs Z, and two seconds of X, YM and Z"></p>
