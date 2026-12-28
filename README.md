@@ -9,7 +9,11 @@ An open-hardware analog Lorenz system with a **measurable answer**: the board is
 
 We know the answer because we know the equations. Every part obeys a known constitutive law (resistors, integrating capacitors, op-amps, and multipliers computing W = XY/10 V), so the circuit's ODEs can be written down from first principles, with coefficients known to within the component tolerances, and solved for the board's fixed points and eigenvalues. On top of that, the board measures its own coefficients, which narrows them further. Few experimental chaotic systems offer that: a real, noisy, physical system whose governing equations are known from first principles, with only their coefficients measured, on the board itself. That gives three levels of answer: the circuit equations, the same equations fitted to this board, and whatever a method recovers from the recorded time series alone ([below](#part-of-a-larger-project)). The board bridges the gap between simulations, where the answer is exact, and real-world data, where nobody knows it.
 
-The board is an analog simulation: three op-amp integrators and two analog multipliers obey the Lorenz differential equations in real time,
+The board is an analog simulation: three op-amp integrators and two analog multipliers obey the Lorenz differential equations in real time:
+
+<p align="center"><img src="circuit/doc/math/lorenz-circuit.svg" width="90%" alt="Simplified schematic: three op-amp integrators and two AD633 multipliers"></p>
+<p align="center"><sub>The circuit, simplified: each integrator is one differential equation (details in <a href="MATH.md">MATH.md</a>).</sub></p>
+
 
     x' = 10 (y - x)     y' = x (28 - z) - y     z' = x y - (8/3) z        (one time unit = 35 ms, nominal)
 
