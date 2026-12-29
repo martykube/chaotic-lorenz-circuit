@@ -18,7 +18,7 @@
 1. Power the board for at least 10 minutes first (warm-up).
 2. `python3 bench/capture.py cal --board N` runs the firmware's hold-and-release sequence: switches freeze two of the three signals, release the third, and record how it moves; 120 releases per signal, about a minute.
 3. `python3 bench/fit_cal.py data/bench/boardN/*-cal-*.npz` fits each equation from its releases and prints the board's fixed points and eigenvalues, in the raw ADC volts the recordings use.
-4. `python3 bench/capture.py session --board N` does a calibration, 5 chaotic runs of 62 s, and a second calibration, so drift during the session shows.
+4. `python3 bench/capture.py session --board N` does a calibration, 5 chaotic runs of 62 s, and a second calibration, so drift during the session shows. Every record of the session carries the same `session` id in its meta (`lorenz-board<N>-<UTC start>`); `--session ID` sets it, also for a single `cal` or `run`.
 
 **How:**
 
