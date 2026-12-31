@@ -7,6 +7,8 @@
 
 An open-hardware analog Lorenz system with a **measurable answer**: the board is designed to calibrate its own equations, so the board's unstable fixed points and eigenvalues can be worked out with a stated uncertainty, independently of its chaotic data.
 
+Companion to the [Chaotic Jerk Circuit](https://github.com/martykube/chaotic-jerk-circuit), which uses a precision rectifier and a known component-derived answer.
+
 We know the answer because the equations are built in. Each op-amp integrator turns currents through precision resistors into a capacitor voltage (i = C dv/dt), and each multiplier computes XY/10 V, so Lorenz's equations, with σ, ρ and β set by resistor ratios, follow from the parts by first principles; the board's calibration then measures those coefficients on each physical copy, and repeat calibrations agree to 0.3 %.
 
 **Two known answers from one board**, which make it a bridge between simulations, where the answer is exact, and real-world data, where nobody knows it:
