@@ -8,3 +8,4 @@ circuit/kicad/*.ses
 circuit/kicad/*.placed.kicad_pcb
 circuit/kicad/*-backups/
 firmware/hosttest/lorenz_host
+circuit/kicad/fp-info-cache
