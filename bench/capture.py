@@ -8,6 +8,8 @@
   add --fake to any of these to run the real firmware code on a simulated board.
 
 One .npz per run in data/bench/board<N>/: codes (n x 3 uint16: X, YM, Z), events, and a JSON 'meta'.
+File names start with the UTC time the RUN or CAL command was sent (YYYYmmdd-HHMMSSZ); meta 'started' is that
+time and 'saved' when the file was written (before 2026-12-31 the name and 'started' were the save time, local).
 Then: fit_cal.py data/bench/board3/*-cal-*.npz
 """
 import argparse, datetime, json, os, platform, sys, time
@@ -55,7 +57,9 @@ class Board:
 
     def record(self, command, seconds):
         """Send RUN or CAL and collect everything until the board says DONE."""
+        started = datetime.datetime.now().astimezone()
         st = parse_state(self.ask(command))
+        st['started'] = started
         chunks, firsts, events, flags, done = [], [], [], 0, False
         deadline = time.time() + seconds * 1.2 + 10
         while not done:
@@ -90,14 +94,15 @@ def room(args):
 def save(outdir, kind, codes, have, ev, st, flags, args, extra):
     os.makedirs(outdir, exist_ok=True)
     now = datetime.datetime.now().astimezone()
+    start = st.get('started') or now   # when RUN/CAL was sent
     meta = dict(kind=kind, board=args.board, board_uid=st.get('id'), fw=st.get('fw'), fs=float(st['fs']),
                 D=int(st['D']), raw_rate=float(st['raw']), channels=['X', 'YM', 'Z'],
                 channel_time_offset_s=[0.0, 1 / float(st['raw']), 2 / float(st['raw'])],
                 volts='node V = (1.6957 - code/65536*3.3)/0.2 (nominal; ADC gain/offset not corrected)',
                 missing_frames=int((~have).sum()), flags=flags, done=st.get('done'),
-                started=now.isoformat(timespec='seconds'), host=platform.node(),
+                started=start.isoformat(timespec='seconds'), saved=now.isoformat(timespec='seconds'), host=platform.node(),
                 notes=args.notes, session=args.session, **room(args), **extra)
-    name = f"{now:%Y%m%d-%H%M%S}-{kind}-r{extra['rep']}.npz"
+    name = f"{start.astimezone(datetime.timezone.utc):%Y%m%d-%H%M%S}Z-{kind}-r{extra['rep']}.npz"
     path = os.path.join(outdir, name)
     np.savez_compressed(path, codes=codes, have=have, events=ev, meta=json.dumps(meta))
     x = codes_to_volts(codes[have])
