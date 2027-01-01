@@ -71,6 +71,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Firmware against simulated boards (bench/test_firmware.py)
         run: cd bench && python test_firmware.py
+      - name: Room sensor CRC and conversion self-test
+        run: cd bench && python roomsensor.py --test
       - name: Record with capture.py --fake, fit, and recover the answer
         run: cd bench && python check_simulator.py
       - name: Live view on a simulated board (live.py --fake)
