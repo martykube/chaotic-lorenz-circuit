@@ -4,19 +4,19 @@
 
 **What.** This board gives both. The board is an analog computer that solves Lorenz's 1963 equations [8] in real time: three op-amp integrators and two analog multipliers. The board's signal traces the butterfly, circling two unstable fixed points, both saddle foci, without ever settling. Every part obeys a known law, so the equations and their answer can be written down, and the board measures its own equations to pin that answer to each physical copy. This page is the answer key.
 
-**How.** The page goes **circuit → ODEs → prediction → experiment**: the parts' laws give the ODEs, the ODEs give the fixed points and eigenvalues, tolerances and calibration say how sure that prediction is, and the recorded data test it.
+**How.** The same steps run in code, with every number on this page checked, in [`math.ipynb`](math.ipynb). The page goes **circuit → ODEs → prediction → experiment**: the parts' laws give the ODEs, the ODEs give the fixed points and eigenvalues, tolerances and calibration say how sure that prediction is, and the recorded data test it.
 
 ## 1. The circuit
 
-<p align="center"><img src="circuit/doc/math/lorenz-circuit.svg" width="100%" alt="Simplified schematic of the Lorenz board: three inverting integrators U1A, U1B, U1C and two AD633 multipliers U3 and U4, with labelled nets"></p>
+<p align="center"><img src="../circuit/doc/math/lorenz-circuit.svg" width="100%" alt="Simplified schematic of the Lorenz board: three inverting integrators U1A, U1B, U1C and two AD633 multipliers U3 and U4, with labelled nets"></p>
 
-*Simplified, checked against the KiCad netlist; the hold-and-release switches, ADC buffers and power left out. The exact circuit is the full schematic (source [`circuit/kicad/lorenz.kicad_sch`](circuit/kicad/lorenz.kicad_sch), PDF in the [board-v1.0 release](https://github.com/martykube/chaotic-lorenz-circuit/releases/tag/board-v1.0)).*
+*Simplified, checked against the KiCad netlist; the hold-and-release switches, ADC buffers and power left out. The exact circuit is the full schematic (source [`circuit/kicad/lorenz.kicad_sch`](../circuit/kicad/lorenz.kicad_sch), PDF in the [board-v1.0 release](https://github.com/martykube/chaotic-lorenz-circuit/releases/tag/board-v1.0)).*
 
 The method is the textbook one [7]: element laws, then Kirchhoff's current law (KCL) at each node. The laws: $`v = iR`$, $`i = C\,dv/dt`$, and an ideal op-amp holds its − input at the + input's voltage (here 0 V, a *virtual ground*) while drawing no current.
 
 **Integrator.** The input currents $`V_i/R_i`$ can only flow into the capacitor:
 
-<p align="center"><img src="circuit/doc/integrator.svg" width="480" alt="Inverting summing integrator: inputs v1 to vn through R1 to Rn into the minus input of the op-amp, capacitor C from the output back to that input, plus input grounded"></p>
+<p align="center"><img src="../circuit/doc/integrator.svg" width="480" alt="Inverting summing integrator: inputs v1 to vn through R1 to Rn into the minus input of the op-amp, capacitor C from the output back to that input, plus input grounded"></p>
 
 ```math
 C\,\frac{dV_{\text{out}}}{dt} = -\sum_i \frac{V_i}{R_i} . \qquad\qquad (1)
@@ -25,7 +25,7 @@ Each output is a state variable; choosing the resistors chooses the equation.
 
 **Multiplier** (AD633). The Lorenz equations need two products, $`xz`$ and $`xy`$. The AD633's law is $`W = (X_1 - X_2)(Y_1 - Y_2)/10\ \text{V} + Z`$. With the unused inputs grounded, U3 gives $`W_1 = -XZ/10`$ and U4 gives $`W_2 = X \cdot YM/10`$.
 
-<p align="center"><img src="circuit/doc/math/multiplier.svg" width="420" alt="AD633 multiplier: inputs X1, X2, Y1, Y2, output W = (X1 − X2)(Y1 − Y2)/10 V + Z, Z grounded"></p>
+<p align="center"><img src="../circuit/doc/math/multiplier.svg" width="420" alt="AD633 multiplier: inputs X1, X2, Y1, Y2, output W = (X1 − X2)(Y1 − Y2)/10 V + Z, Z grounded"></p>
 
 **KCL at the three integrators**, with C1 = C2 = C3 = $`C`$ = 47 nF:
 
@@ -112,7 +112,7 @@ with roots
 ```math
 \lambda_r = -13.865, \qquad \lambda_c = 0.0932 \pm 10.221\,i \quad (\text{per time unit}). \qquad\qquad (8)
 ```
-A **saddle focus**: fast decay along one direction, a slow outward spiral in the other two, growing only $`1.059\times`$ per turn. In real time: growth 2.64 s⁻¹, rotation 46.2 Hz, decay −393 s⁻¹. (Check: the roots sum to $`-(\sigma + \beta + 1)`$. ✓)
+A **saddle focus**: fast decay along one direction, a slow outward spiral in the other two, growing only $`1.059\times`$ per turn. In real time: growth 2.64 s⁻¹, rotation 46.1 Hz, decay −393 s⁻¹. (Check: the roots sum to $`-(\sigma + \beta + 1)`$. ✓)
 
 | Point | Location ($`x, y, z`$) | Eigenvalues (per time unit) | Per second |
 |---|---|---|---|
@@ -124,7 +124,7 @@ A **saddle focus**: fast decay along one direction, a slow outward spiral in the
 The multipliers are the weak spot: the AD633 has up to 2 % total error and millivolt offsets. So each board's answer comes in steps:
 
 1. **Nominal:** the numbers above.
-2. **Tolerance band:** simulated boards with random parts (`circuit/truth_mc.py`). With typical multipliers the growth rate could be anywhere in about $`0.093 \pm 0.032`$, a third of its size. That is why this board calibrates.
+2. **Tolerance band:** 2000 simulated boards with random parts, built from this board's resistors and scales (`notebooks/math.ipynb`; `circuit/truth_mc.py` is the design-stage version, at $`\rho = 28`$). With typical multipliers the growth rate could be anywhere in about $`0.093 \pm 0.049`$, half its size, and the multipliers' offsets, not their gains, set it. That is why this board calibrates.
 3. **Fitted on the board:** the multipliers' errors cannot be timed on a ramp, so the board measures whole equations (`bench/fit_cal.py`). Switches freeze two signals and release the third, and the firmware records how it moves; about 120 releases per signal, each frozen after a random 60–120 ms of chaotic running, so the frozen values spread over the attractor. With the other two frozen, each equation of (4) is linear in the released signal, so each gets its own coefficients, constant term included, in the volts the ADC reports:
 
 ```math
@@ -142,7 +142,7 @@ Growth rate Re $`\lambda_c`$ at $`C_\pm`$ (the hard one):
 | | Re $`\lambda_c`$ | Other eigenvalues |
 |---|---|---|
 | Nominal (schematic) | 0.0932 | as in the table above |
-| Parts as rated, uncalibrated (95 %) | about ±0.032 | real ±0.9 %, Im ±1.1 % |
+| Parts as rated, uncalibrated (95 %) | about ±0.049 | real ±1.1 %, Im ±1.5 % |
 | After calibration (simulated, 24 boards, 90th percentile) | within 0.009 | within 0.4 % |
 
 The simulated calibration includes the ADC's noise and bow; switch charge injection and hold droop are not yet in it (`circuit/DESIGN.md`).
@@ -190,14 +190,14 @@ Sources for the history in §3, the circuit method in §1 and the equations.
 ### The giants
 
 <table><tr>
-<td align="center" valign="top"><img src="circuit/doc/math/giants/newton.jpg" width="110" alt="Isaac Newton"><br><sub>Sir Isaac Newton<br>1643–1727</sub></td>
-<td align="center" valign="top"><img src="circuit/doc/math/giants/lagrange.jpg" width="110" alt="Joseph-Louis Lagrange"><br><sub>Joseph-Louis Lagrange<br>1736–1813</sub></td>
-<td align="center" valign="top"><img src="circuit/doc/math/giants/maxwell.jpg" width="110" alt="James Clerk Maxwell"><br><sub>James Clerk Maxwell<br>1831–1879</sub></td>
-<td align="center" valign="top"><img src="circuit/doc/math/giants/routh.jpg" width="110" alt="Edward Routh"><br><sub>Edward Routh<br>1831–1907</sub></td>
-<td align="center" valign="top"><img src="circuit/doc/math/giants/hurwitz.jpg" width="110" alt="Adolf Hurwitz"><br><sub>Adolf Hurwitz<br>1859–1919</sub></td>
-<td align="center" valign="top"><img src="circuit/doc/math/giants/lyapunov.jpg" width="110" alt="Aleksandr Lyapunov"><br><sub>Aleksandr Lyapunov<br>1857–1918</sub></td>
-<td align="center" valign="top"><img src="circuit/doc/math/giants/agarwal.jpg" width="110" alt="Anant Agarwal"><br><sub>Anant Agarwal<br>with Jeffrey H. Lang<br>circuits textbook, 2005</sub></td>
-<td align="center" valign="top"><img src="circuit/art/badge.png" width="110" alt="The Lorenz butterfly badge"><br><sub>Edward N. Lorenz<br>1917–2008<br><i>who gave us the butterfly</i></sub></td>
+<td align="center" valign="top"><img src="../circuit/doc/math/giants/newton.jpg" width="110" alt="Isaac Newton"><br><sub>Sir Isaac Newton<br>1643–1727</sub></td>
+<td align="center" valign="top"><img src="../circuit/doc/math/giants/lagrange.jpg" width="110" alt="Joseph-Louis Lagrange"><br><sub>Joseph-Louis Lagrange<br>1736–1813</sub></td>
+<td align="center" valign="top"><img src="../circuit/doc/math/giants/maxwell.jpg" width="110" alt="James Clerk Maxwell"><br><sub>James Clerk Maxwell<br>1831–1879</sub></td>
+<td align="center" valign="top"><img src="../circuit/doc/math/giants/routh.jpg" width="110" alt="Edward Routh"><br><sub>Edward Routh<br>1831–1907</sub></td>
+<td align="center" valign="top"><img src="../circuit/doc/math/giants/hurwitz.jpg" width="110" alt="Adolf Hurwitz"><br><sub>Adolf Hurwitz<br>1859–1919</sub></td>
+<td align="center" valign="top"><img src="../circuit/doc/math/giants/lyapunov.jpg" width="110" alt="Aleksandr Lyapunov"><br><sub>Aleksandr Lyapunov<br>1857–1918</sub></td>
+<td align="center" valign="top"><img src="../circuit/doc/math/giants/agarwal.jpg" width="110" alt="Anant Agarwal"><br><sub>Anant Agarwal<br>with Jeffrey H. Lang<br>circuits textbook, 2005</sub></td>
+<td align="center" valign="top"><img src="../circuit/art/badge.png" width="110" alt="The Lorenz butterfly badge"><br><sub>Edward N. Lorenz<br>1917–2008<br><i>who gave us the butterfly</i></sub></td>
 </tr></table>
 
 <sub>Portraits from Wikimedia Commons: [Isaac Newton](https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton,_1689_(brightened).jpg) (public domain); [Joseph-Louis Lagrange](https://commons.wikimedia.org/wiki/File:Lagrange_crop.jpg) (cc0); [James Clerk Maxwell](https://commons.wikimedia.org/wiki/File:James-Clerk-Maxwell-1831-1879.jpg) (public domain); [Edward Routh](https://commons.wikimedia.org/wiki/File:Edward_J_Routh.jpg) (public domain); [Adolf Hurwitz](https://commons.wikimedia.org/wiki/File:Adolf_Hurwitz.jpg) (public domain); [Aleksandr Lyapunov](https://commons.wikimedia.org/wiki/File:Alexander_Ljapunow_jung.jpg) (public domain); [Anant Agarwal](https://commons.wikimedia.org/wiki/File:Anant_Agarwal_in_2015_New_America_panel.jpg) (New America, CC BY 3.0, cropped).</sub>

@@ -81,6 +81,8 @@ jobs:
         run: |
           pip install -r requirements-notebooks.txt
           cd notebooks && MPLBACKEND=Agg python -m nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" lorenz_cal_fit.ipynb
+      - name: The math notebook, checked against MATH.md (notebooks/math.ipynb)
+        run: cd notebooks && MPLBACKEND=Agg python -m nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" math.ipynb
 
   circuit:
     runs-on: ubuntu-24.04
