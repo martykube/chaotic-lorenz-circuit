@@ -16,7 +16,7 @@
 | `calib.py` | Simulated hold-and-release calibration and how well it recovers the equations |
 | `truth_mc.py` | Uncertainty of the answer from part tolerances, without calibration |
 | `pick_resistors.py`, `stock.json` | Search for in-stock 0.1 % resistors that hit the target ratios |
-| `doc/math/` | The simplified circuit drawings used in `../MATH.md` and the README |
+| `doc/math/` | The simplified circuit drawings used in `../notebooks/MATH.md` and the README |
 | `art/`, `render/` | Board artwork (badge, back-side copper art) and KiCad 3D renders |
 
 **How:** to regenerate the board, run `kicad/gen_sch.py`, `kicad/gen_pcb.py`, route, then `kicad/finish_pcb.py` and `kicad/export_jlc.py` (from `kicad/`). To re-check the design, run `spice_netlist.py` and `calib.py`.
