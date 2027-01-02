@@ -1,0 +1,27 @@
+** Drc report for lorenz.kicad_pcb **
+** Created on 2027-01-02T02:23:33-0500 **
+** Report includes: Errors, Warnings **
+
+** Found 5 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(166.6000 mm, 107.5000 mm): Reference field of U10
+    @(167.9600 mm, 106.9600 mm): Segment of U9 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(162.0000 mm, 135.3700 mm): Reference field of C4
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(134.0000 mm, 135.2700 mm): Reference field of C15
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(135.8000 mm, 137.6000 mm): Reference field of D3
+[lib_footprint_mismatch]: Footprint 'RaspberryPi_Pico_Common_SMD' does not match copy in library 'Module'.
+    Local override; warning
+    @(112.3900 mm, 127.1300 mm): Footprint A1
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

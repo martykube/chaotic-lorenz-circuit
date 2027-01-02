@@ -1,0 +1,18 @@
+ERC report (2027-01-02T02:23:23-0500, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(345.44 mm, 152.40 mm): Symbol U6 Pin 13 [A1, Bidirectional, Line]
+    @(523.24 mm, 175.26 mm): Symbol A1 Pin 3 [GND, Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(345.44 mm, 160.02 mm): Symbol U6 Pin 1 [B1, Bidirectional, Line]
+    @(523.24 mm, 175.26 mm): Symbol A1 Pin 3 [GND, Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(345.44 mm, 167.64 mm): Symbol U6 Pin 3 [C1, Bidirectional, Line]
+    @(523.24 mm, 175.26 mm): Symbol A1 Pin 3 [GND, Power output, Line]
+
+ ** ERC messages: 3  Errors 0  Warnings 3
