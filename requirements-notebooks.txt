@@ -1,0 +1,5 @@
+# Extra packages to run the notebook in notebooks/ (CI runs it with nbconvert); JupyterLab to open it is your choice.
+-r requirements.txt
+ipykernel==7.4.0
+nbconvert==7.18.0
+nbformat==5.11.1

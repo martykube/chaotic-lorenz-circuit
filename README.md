@@ -46,6 +46,7 @@ The circuit, the fixed points and eigenvalues, and how the board measures its ow
 | [`circuit/`](circuit/README.md) | The design: component values, KiCad project, fab files, SPICE and calibration checks |
 | [`firmware/`](firmware/README.md) | Pico 2 firmware: streams X, YM and Z over USB and runs the calibration |
 | [`bench/`](bench/README.md) | Host software: recording and calibration fit |
+| [`notebooks/`](notebooks/lorenz_cal_fit.ipynb) | The answer key explained: the equations fitted from hold-and-release calibrations, step by step, cross-checked against `bench/fit_cal.py` (runs on simulated data without the recordings) |
 | [`doc/`](doc/README.md) | Pictures of real data |
 
 Each folder's README says why it is there, what is in it, and how to use it. The math is in [MATH.md](MATH.md).

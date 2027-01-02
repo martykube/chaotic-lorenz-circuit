@@ -77,6 +77,10 @@ jobs:
         run: cd bench && python check_simulator.py
       - name: Live view on a simulated board (live.py --fake)
         run: bench/check_live.sh
+      - name: Answer-key notebook on simulated data (notebooks/lorenz_cal_fit.ipynb)
+        run: |
+          pip install -r requirements-notebooks.txt
+          cd notebooks && MPLBACKEND=Agg python -m nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" lorenz_cal_fit.ipynb
 
   circuit:
     runs-on: ubuntu-24.04
